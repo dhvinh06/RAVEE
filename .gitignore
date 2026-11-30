@@ -1,2 +1,67 @@
-
+# Existing rule
 RAVEE_optz/IDT/data/*.avi
+
+# Video & archives
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+
+# Features, models & large numerical arrays
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.h5
+*.hdf5
+*.mat
+*.fv
+*.idt
+*.features
+*.bin
+
+# Build binaries & compiled libraries
+*.exe
+*.dll
+*.so
+*.dylib
+*.pyd
+*.o
+*.a
+*.lib
+*.out
+*.whl
+
+# Environments, caches, logs & secrets
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.cache/
+*.log
+logs/
+tmp/
+temp/
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Heavy datasets, outputs & experiment artifacts
+datasets/
+uploads/
+outputs/
+artifacts/
+experiments/*/artifacts/
+experiments/*/runs/
