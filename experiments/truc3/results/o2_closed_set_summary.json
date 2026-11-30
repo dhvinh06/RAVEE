@@ -1,0 +1,646 @@
+{
+  "generated_at": "2026-11-30T17:02:58+07:00",
+  "provider": "twelvelabs",
+  "model": "pegasus1.6",
+  "temperature": 0.0,
+  "api_key_namespace": "d84b9a66a32d",
+  "o2_closed_scene": {
+    "system": {
+      "per_scene": {
+        "scene01": {
+          "status": "ok",
+          "segments": 20,
+          "wall_s": 226.3103,
+          "upload_called": true,
+          "upload_s": 203.1415,
+          "retrieve_calls": 1,
+          "retrieve_s": 0.1733,
+          "analyze_attempts": 1,
+          "analyze_latency_s": 19.467,
+          "result_cache_hit": false,
+          "input_tokens": 62368,
+          "output_tokens": 1948,
+          "rate_limit_headers": {
+            "status": 200,
+            "headers": {
+              "x-ratelimit-dimensions": "Duration,OutputToken,Request",
+              "x-ratelimit-duration-limit": "36000",
+              "x-ratelimit-duration-remaining": "35608",
+              "x-ratelimit-duration-reset": "1796036493",
+              "x-ratelimit-outputtoken-limit": "30000",
+              "x-ratelimit-outputtoken-remaining": "29999",
+              "x-ratelimit-outputtoken-reset": "1796032953",
+              "x-ratelimit-request-limit": "60",
+              "x-ratelimit-request-remaining": "59",
+              "x-ratelimit-request-reset": "1796032953"
+            }
+          },
+          "error": null
+        },
+        "scene02": {
+          "status": "ok",
+          "segments": 11,
+          "wall_s": 25.6192,
+          "upload_called": true,
+          "upload_s": 5.0749,
+          "retrieve_calls": 2,
+          "retrieve_s": 0.3796,
+          "analyze_attempts": 1,
+          "analyze_latency_s": 15.7945,
+          "result_cache_hit": false,
+          "input_tokens": 62973,
+          "output_tokens": 896,
+          "rate_limit_headers": {
+            "status": 200,
+            "headers": {
+              "x-ratelimit-dimensions": "Duration,OutputToken,Request",
+              "x-ratelimit-duration-limit": "36000",
+              "x-ratelimit-duration-remaining": "35388",
+              "x-ratelimit-duration-reset": "1796036493",
+              "x-ratelimit-outputtoken-limit": "30000",
+              "x-ratelimit-outputtoken-remaining": "28051",
+              "x-ratelimit-outputtoken-reset": "1796032953",
+              "x-ratelimit-request-limit": "60",
+              "x-ratelimit-request-remaining": "58",
+              "x-ratelimit-request-reset": "1796032953"
+            }
+          },
+          "error": null
+        }
+      },
+      "requests_ok": 2,
+      "requests_error": 0,
+      "retries": 0,
+      "segments_parsed_ok": 31,
+      "parse_success_rate_pct": 100.0,
+      "total_wall_s": 251.9295,
+      "total_upload_s": 208.2163,
+      "total_analyze_s": 35.2615,
+      "mean_analyze_latency_s": 17.6307,
+      "total_input_tokens": 125341,
+      "total_output_tokens": 2844
+    },
+    "metrics": {
+      "all_614s": {
+        "scene01": {
+          "seconds": 393,
+          "accuracy": 0.5267175572519084,
+          "correct_seconds": 207,
+          "macro_f1": 0.31997388667379717,
+          "weighted_f1": 0.4342447905267296,
+          "ari": 0.2989739191113981,
+          "gap_vs_seg_oracle_p4_strict_pp": -10.94,
+          "gap_vs_seg_oracle_unrest_pp": -11.45,
+          "delta_vs_cluster_oracle_pp": 6.11
+        },
+        "scene02": {
+          "seconds": 221,
+          "accuracy": 0.19909502262443438,
+          "correct_seconds": 44,
+          "macro_f1": 0.2118463992148203,
+          "weighted_f1": 0.1977500914581172,
+          "ari": 0.4645004377016451,
+          "gap_vs_seg_oracle_p4_strict_pp": -51.13,
+          "gap_vs_seg_oracle_unrest_pp": -52.04,
+          "delta_vs_cluster_oracle_pp": -47.51
+        },
+        "combined": {
+          "seconds": 614,
+          "accuracy": 0.40879478827361565,
+          "correct_seconds": 251,
+          "macro_f1": 0.22769658361755438,
+          "weighted_f1": 0.3506575688788429,
+          "ari": 0.3676815730467757,
+          "gap_vs_seg_oracle_p4_strict_pp": -25.41,
+          "gap_vs_seg_oracle_unrest_pp": -26.06,
+          "delta_vs_cluster_oracle_pp": -13.19
+        }
+      },
+      "labeled_only": {
+        "scene01": {
+          "seconds": 315,
+          "accuracy": 0.6476190476190476,
+          "correct_seconds": 204,
+          "macro_f1": 0.3907884099170262,
+          "weighted_f1": 0.5929980399523794,
+          "ari": 0.4271881231356453,
+          "gap_vs_seg_oracle_p4_strict_pp": -9.21,
+          "gap_vs_seg_oracle_unrest_pp": -9.84,
+          "delta_vs_cluster_oracle_pp": 11.11
+        },
+        "scene02": {
+          "seconds": 171,
+          "accuracy": 0.19883040935672514,
+          "correct_seconds": 34,
+          "macro_f1": 0.2256496444731739,
+          "weighted_f1": 0.21478870630573416,
+          "ari": 0.5443090032666904,
+          "gap_vs_seg_oracle_p4_strict_pp": -52.05,
+          "gap_vs_seg_oracle_unrest_pp": -53.8,
+          "delta_vs_cluster_oracle_pp": -53.22
+        },
+        "combined": {
+          "seconds": 486,
+          "accuracy": 0.4897119341563786,
+          "correct_seconds": 238,
+          "macro_f1": 0.2649684761734777,
+          "weighted_f1": 0.45991654699479534,
+          "ari": 0.5300173359758614,
+          "gap_vs_seg_oracle_p4_strict_pp": -24.28,
+          "gap_vs_seg_oracle_unrest_pp": -25.31,
+          "delta_vs_cluster_oracle_pp": -11.52
+        }
+      },
+      "segment_level": {
+        "total_segments": 31,
+        "exact_majority_matches": 17,
+        "exact_majority_match_pct": 54.84,
+        "not_specified_assigned_segments": 6,
+        "cross_process_segments": 0,
+        "cross_process_segments_pct": 0.0,
+        "cross_process_seconds": 0,
+        "cross_process_seconds_pct": 0.0,
+        "cross_process_examples": []
+      },
+      "top_confusions_all_614s": [
+        {
+          "gt": "Create system entry for asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 61
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Check-Out asset to user",
+          "seconds": 44
+        },
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Check asset quality",
+          "seconds": 37
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Install and configure asset",
+          "seconds": 30
+        },
+        {
+          "gt": "Chat",
+          "pred": "Pick asset from warehouse",
+          "seconds": 24
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Pick asset from warehouse",
+          "seconds": 16
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Create system entry for asset",
+          "seconds": 16
+        },
+        {
+          "gt": "Unpack asset",
+          "pred": "Move asset to storage",
+          "seconds": 16
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Check asset quality",
+          "seconds": 15
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Move asset to storage",
+          "seconds": 15
+        },
+        {
+          "gt": "Test asset quality and functionality",
+          "pred": "Move asset to storage",
+          "seconds": 12
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Move asset to storage",
+          "seconds": 10
+        }
+      ],
+      "top_confusions_labeled_486s": [
+        {
+          "gt": "Create system entry for asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 61
+        },
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Check asset quality",
+          "seconds": 37
+        },
+        {
+          "gt": "Chat",
+          "pred": "Pick asset from warehouse",
+          "seconds": 24
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Create system entry for asset",
+          "seconds": 16
+        },
+        {
+          "gt": "Unpack asset",
+          "pred": "Move asset to storage",
+          "seconds": 16
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Move asset to storage",
+          "seconds": 15
+        },
+        {
+          "gt": "Test asset quality and functionality",
+          "pred": "Move asset to storage",
+          "seconds": 12
+        },
+        {
+          "gt": "Handover asset to user",
+          "pred": "Check-Out asset to user",
+          "seconds": 8
+        },
+        {
+          "gt": "Leave room",
+          "pred": "Check-Out asset to user",
+          "seconds": 8
+        },
+        {
+          "gt": "Enter room",
+          "pred": "Check-Out asset to user",
+          "seconds": 8
+        },
+        {
+          "gt": "Enter room",
+          "pred": "Pick asset from warehouse",
+          "seconds": 6
+        },
+        {
+          "gt": "Pick asset from warehouse",
+          "pred": "Check asset quality",
+          "seconds": 6
+        }
+      ]
+    }
+  },
+  "o2_closed_global": {
+    "system": {
+      "per_scene": {
+        "scene01": {
+          "status": "ok",
+          "segments": 20,
+          "wall_s": 22.1936,
+          "upload_called": false,
+          "upload_s": 0.0,
+          "retrieve_calls": 1,
+          "retrieve_s": 0.5195,
+          "analyze_attempts": 1,
+          "analyze_latency_s": 21.0535,
+          "result_cache_hit": false,
+          "input_tokens": 62449,
+          "output_tokens": 1684,
+          "rate_limit_headers": {
+            "status": 200,
+            "headers": {
+              "x-ratelimit-dimensions": "Duration,OutputToken,Request",
+              "x-ratelimit-duration-limit": "36000",
+              "x-ratelimit-duration-remaining": "34996",
+              "x-ratelimit-duration-reset": "1796036493",
+              "x-ratelimit-outputtoken-limit": "30000",
+              "x-ratelimit-outputtoken-remaining": "27155",
+              "x-ratelimit-outputtoken-reset": "1796032953",
+              "x-ratelimit-request-limit": "60",
+              "x-ratelimit-request-remaining": "57",
+              "x-ratelimit-request-reset": "1796032953"
+            }
+          },
+          "error": null
+        },
+        "scene02": {
+          "status": "ok",
+          "segments": 11,
+          "wall_s": 17.4264,
+          "upload_called": false,
+          "upload_s": 0.0,
+          "retrieve_calls": 1,
+          "retrieve_s": 0.6016,
+          "analyze_attempts": 1,
+          "analyze_latency_s": 15.7907,
+          "result_cache_hit": false,
+          "input_tokens": 63038,
+          "output_tokens": 910,
+          "rate_limit_headers": {
+            "status": 200,
+            "headers": {
+              "x-ratelimit-dimensions": "Duration,OutputToken,Request",
+              "x-ratelimit-duration-limit": "36000",
+              "x-ratelimit-duration-remaining": "34776",
+              "x-ratelimit-duration-reset": "1796036493",
+              "x-ratelimit-outputtoken-limit": "30000",
+              "x-ratelimit-outputtoken-remaining": "28315",
+              "x-ratelimit-outputtoken-reset": "1796033020",
+              "x-ratelimit-request-limit": "60",
+              "x-ratelimit-request-remaining": "59",
+              "x-ratelimit-request-reset": "1796033022"
+            }
+          },
+          "error": null
+        }
+      },
+      "requests_ok": 2,
+      "requests_error": 0,
+      "retries": 0,
+      "segments_parsed_ok": 31,
+      "parse_success_rate_pct": 100.0,
+      "total_wall_s": 39.62,
+      "total_upload_s": 0.0,
+      "total_analyze_s": 36.8442,
+      "mean_analyze_latency_s": 18.4221,
+      "total_input_tokens": 125487,
+      "total_output_tokens": 2594
+    },
+    "metrics": {
+      "all_614s": {
+        "scene01": {
+          "seconds": 393,
+          "accuracy": 0.1272264631043257,
+          "correct_seconds": 50,
+          "macro_f1": 0.15526085950604432,
+          "weighted_f1": 0.1856798326076811,
+          "ari": 0.2278647562814225,
+          "gap_vs_seg_oracle_p4_strict_pp": -50.89,
+          "gap_vs_seg_oracle_unrest_pp": -51.4,
+          "delta_vs_cluster_oracle_pp": -33.84
+        },
+        "scene02": {
+          "seconds": 221,
+          "accuracy": 0.19909502262443438,
+          "correct_seconds": 44,
+          "macro_f1": 0.2118463992148203,
+          "weighted_f1": 0.1977500914581172,
+          "ari": 0.38848771268159193,
+          "gap_vs_seg_oracle_p4_strict_pp": -51.13,
+          "gap_vs_seg_oracle_unrest_pp": -52.04,
+          "delta_vs_cluster_oracle_pp": -47.51
+        },
+        "combined": {
+          "seconds": 614,
+          "accuracy": 0.15309446254071662,
+          "correct_seconds": 94,
+          "macro_f1": 0.13017201329070072,
+          "weighted_f1": 0.1897148511035839,
+          "ari": 0.18200930044254138,
+          "gap_vs_seg_oracle_p4_strict_pp": -50.98,
+          "gap_vs_seg_oracle_unrest_pp": -51.63,
+          "delta_vs_cluster_oracle_pp": -38.76
+        }
+      },
+      "labeled_only": {
+        "scene01": {
+          "seconds": 315,
+          "accuracy": 0.1492063492063492,
+          "correct_seconds": 47,
+          "macro_f1": 0.1718335065756768,
+          "weighted_f1": 0.2235728898329341,
+          "ari": 0.2960275816460654,
+          "gap_vs_seg_oracle_p4_strict_pp": -59.05,
+          "gap_vs_seg_oracle_unrest_pp": -59.68,
+          "delta_vs_cluster_oracle_pp": -38.73
+        },
+        "scene02": {
+          "seconds": 171,
+          "accuracy": 0.19883040935672514,
+          "correct_seconds": 34,
+          "macro_f1": 0.2256496444731739,
+          "weighted_f1": 0.21478870630573416,
+          "ari": 0.41886886139008195,
+          "gap_vs_seg_oracle_p4_strict_pp": -52.05,
+          "gap_vs_seg_oracle_unrest_pp": -53.8,
+          "delta_vs_cluster_oracle_pp": -53.22
+        },
+        "combined": {
+          "seconds": 486,
+          "accuracy": 0.16666666666666666,
+          "correct_seconds": 81,
+          "macro_f1": 0.13957089630790095,
+          "weighted_f1": 0.21382437754129743,
+          "ari": 0.23291032239702472,
+          "gap_vs_seg_oracle_p4_strict_pp": -56.58,
+          "gap_vs_seg_oracle_unrest_pp": -57.61,
+          "delta_vs_cluster_oracle_pp": -43.83
+        }
+      },
+      "segment_level": {
+        "total_segments": 31,
+        "exact_majority_matches": 11,
+        "exact_majority_match_pct": 35.48,
+        "not_specified_assigned_segments": 7,
+        "cross_process_segments": 10,
+        "cross_process_segments_pct": 32.26,
+        "cross_process_seconds": 300,
+        "cross_process_seconds_pct": 48.86,
+        "cross_process_examples": [
+          {
+            "scene": "scene01",
+            "segment_id": 1,
+            "gt_majority": "Pick asset from warehouse",
+            "predicted": "Create system entry for asset",
+            "assigned_seconds": 48
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 3,
+            "gt_majority": "Pick asset from warehouse",
+            "predicted": "Install and configure asset",
+            "assigned_seconds": 7
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 4,
+            "gt_majority": "Check-Out asset to user",
+            "predicted": "Test asset quality and functionality",
+            "assigned_seconds": 68
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 5,
+            "gt_majority": "Check-Out asset to user",
+            "predicted": "Create system entry for asset",
+            "assigned_seconds": 30
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 6,
+            "gt_majority": "Not specified",
+            "predicted": "Create system entry for asset",
+            "assigned_seconds": 20
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 8,
+            "gt_majority": "Check asset quality",
+            "predicted": "Unpack asset",
+            "assigned_seconds": 19
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 10,
+            "gt_majority": "Pick asset from warehouse",
+            "predicted": "Move asset to storage",
+            "assigned_seconds": 40
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 13,
+            "gt_majority": "Check asset quality",
+            "predicted": "Install and configure asset",
+            "assigned_seconds": 18
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 14,
+            "gt_majority": "Check-Out asset to user",
+            "predicted": "Test asset quality and functionality",
+            "assigned_seconds": 40
+          },
+          {
+            "scene": "scene01",
+            "segment_id": 20,
+            "gt_majority": "Not specified",
+            "predicted": "Create system entry for asset",
+            "assigned_seconds": 10
+          }
+        ]
+      },
+      "top_confusions_all_614s": [
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Test asset quality and functionality",
+          "seconds": 70
+        },
+        {
+          "gt": "Create system entry for asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 61
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Create system entry for asset",
+          "seconds": 41
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Install and configure asset",
+          "seconds": 36
+        },
+        {
+          "gt": "Pick asset from warehouse",
+          "pred": "Move asset to storage",
+          "seconds": 32
+        },
+        {
+          "gt": "Pick asset from warehouse",
+          "pred": "Create system entry for asset",
+          "seconds": 22
+        },
+        {
+          "gt": "Check asset quality",
+          "pred": "Test asset quality and functionality",
+          "seconds": 22
+        },
+        {
+          "gt": "Check asset quality",
+          "pred": "Unpack asset",
+          "seconds": 19
+        },
+        {
+          "gt": "Not specified",
+          "pred": "Test asset quality and functionality",
+          "seconds": 16
+        },
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Create system entry for asset",
+          "seconds": 16
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 16
+        },
+        {
+          "gt": "Unpack asset",
+          "pred": "Move asset to storage",
+          "seconds": 16
+        }
+      ],
+      "top_confusions_labeled_486s": [
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Test asset quality and functionality",
+          "seconds": 70
+        },
+        {
+          "gt": "Create system entry for asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 61
+        },
+        {
+          "gt": "Pick asset from warehouse",
+          "pred": "Move asset to storage",
+          "seconds": 32
+        },
+        {
+          "gt": "Pick asset from warehouse",
+          "pred": "Create system entry for asset",
+          "seconds": 22
+        },
+        {
+          "gt": "Check asset quality",
+          "pred": "Test asset quality and functionality",
+          "seconds": 22
+        },
+        {
+          "gt": "Check asset quality",
+          "pred": "Unpack asset",
+          "seconds": 19
+        },
+        {
+          "gt": "Check-Out asset to user",
+          "pred": "Create system entry for asset",
+          "seconds": 16
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Test asset quality and functionality",
+          "seconds": 16
+        },
+        {
+          "gt": "Unpack asset",
+          "pred": "Move asset to storage",
+          "seconds": 16
+        },
+        {
+          "gt": "Install and configure asset",
+          "pred": "Move asset to storage",
+          "seconds": 15
+        },
+        {
+          "gt": "Check asset quality",
+          "pred": "Install and configure asset",
+          "seconds": 13
+        },
+        {
+          "gt": "Test asset quality and functionality",
+          "pred": "Move asset to storage",
+          "seconds": 12
+        }
+      ]
+    }
+  }
+}

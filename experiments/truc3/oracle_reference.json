@@ -1,0 +1,1052 @@
+{
+  "protocol_notes": {
+    "unlabeled_seconds_convention": "Per benchmark_ravee_orig.solve4x_truth(), frames outside any *_vid.json annotation interval receive 'Not specified' on a 15-FPS grid and are majority-voted per 1-second bin (128 seconds of 'Not specified': 78s in scene01, 50s in scene02; labeled_only = 486s: 315s + 171s).",
+    "frame_0_convention": "phase4-cold-run/E2/*/segments.csv starts at start_frame=1 because frame 0 has no IDT trajectory. Second 0 aggregates frames 1..14 (all in segment 1, cluster 0), matching prediction_seconds.csv with 0 mismatches across all 614 seconds.",
+    "phase4_oracle_clarification": "IMPORTANT FINDING: phase4-cold-run/E2/summary.json's reported Oracle (66.29% = 407/614, ARI=0.4595) IS ALREADY a Segment-level Oracle (per Ket_qua_Cold_Run_RAVEE_Solve4X.docx): each of the 31 FINCH segments receives the majority GT label of seconds strictly contained inside [start_frame, end_frame], and segments lacking a full contained second (scene01 seg 11,18,19; scene02 seg 7,8) receive 'Not specified'. True Cluster-level Oracle (mapping cluster_id 0..7 globally within each scene) is much lower (54.07% = 332/614, ARI=0.2515), while unrestricted Segment-level Oracle (all assigned seconds) is 66.94% (411/614, ARI=0.4648).",
+    "phase4_e2_summary_reproduced_exact": true
+  },
+  "all_614s": {
+    "scene01": {
+      "cluster_oracle": {
+        "seconds": 393,
+        "raw_ari": 0.12754587321330124,
+        "oracle_ari": 0.12751040895459254,
+        "oracle_accuracy": 0.46564885496183206,
+        "oracle_correct_seconds": 183,
+        "oracle_macro_f1": 0.24796693904361225,
+        "oracle_weighted_f1": 0.40642717354238,
+        "gt_unique_classes": 8
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 393,
+        "raw_ari": 0.12754587321330124,
+        "oracle_ari": 0.38599265675656647,
+        "oracle_accuracy": 0.6361323155216285,
+        "oracle_correct_seconds": 250,
+        "oracle_macro_f1": 0.39444057541283367,
+        "oracle_weighted_f1": 0.568486934957494,
+        "gt_unique_classes": 8
+      },
+      "segment_oracle": {
+        "seconds": 393,
+        "raw_ari": 0.20320040820536633,
+        "oracle_ari": 0.38793478759026984,
+        "oracle_accuracy": 0.6412213740458015,
+        "oracle_correct_seconds": 252,
+        "oracle_macro_f1": 0.4087569698471954,
+        "oracle_weighted_f1": 0.5749333220492033,
+        "gt_unique_classes": 8
+      },
+      "cluster_mapping": {
+        "0": "Pick asset from warehouse",
+        "1": "Check-Out asset to user",
+        "2": "Check-Out asset to user",
+        "3": "Not specified",
+        "4": "Check asset quality",
+        "5": "Check-Out asset to user",
+        "6": "Pick asset from warehouse",
+        "7": "Check asset quality"
+      },
+      "segment_mapping_phase4_strict": {
+        "1": "Pick asset from warehouse",
+        "2": "Pick asset from warehouse",
+        "3": "Pick asset from warehouse",
+        "4": "Check-Out asset to user",
+        "5": "Check-Out asset to user",
+        "6": "Not specified",
+        "7": "Pick asset from warehouse",
+        "8": "Check asset quality",
+        "9": "Check-Out asset to user",
+        "10": "Pick asset from warehouse",
+        "11": "Pick asset from warehouse",
+        "12": "Pick asset from warehouse",
+        "13": "Check asset quality",
+        "14": "Check-Out asset to user",
+        "15": "Check-Out asset to user",
+        "16": "Not specified",
+        "17": "Handover asset to user",
+        "18": "Not specified",
+        "19": "Not specified",
+        "20": "Not specified"
+      },
+      "segment_mapping": {
+        "1": "Pick asset from warehouse",
+        "2": "Pick asset from warehouse",
+        "3": "Pick asset from warehouse",
+        "4": "Check-Out asset to user",
+        "5": "Check-Out asset to user",
+        "6": "Not specified",
+        "7": "Pick asset from warehouse",
+        "8": "Check asset quality",
+        "9": "Check-Out asset to user",
+        "10": "Pick asset from warehouse",
+        "11": "Pick asset from warehouse",
+        "12": "Pick asset from warehouse",
+        "13": "Check asset quality",
+        "14": "Check-Out asset to user",
+        "15": "Check-Out asset to user",
+        "16": "Not specified",
+        "17": "Handover asset to user",
+        "18": "Handover asset to user",
+        "19": "Handover asset to user",
+        "20": "Not specified"
+      },
+      "segments_count": 20,
+      "clusters_count": 8
+    },
+    "scene02": {
+      "cluster_oracle": {
+        "seconds": 221,
+        "raw_ari": 0.31474931442278,
+        "oracle_ari": 0.5140565370414423,
+        "oracle_accuracy": 0.6742081447963801,
+        "oracle_correct_seconds": 149,
+        "oracle_macro_f1": 0.42634930417037464,
+        "oracle_weighted_f1": 0.6778507210892385,
+        "gt_unique_classes": 8
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 221,
+        "raw_ari": 0.31474931442278,
+        "oracle_ari": 0.5484683931142492,
+        "oracle_accuracy": 0.7104072398190046,
+        "oracle_correct_seconds": 157,
+        "oracle_macro_f1": 0.46980809706282095,
+        "oracle_weighted_f1": 0.7093438307588444,
+        "gt_unique_classes": 8
+      },
+      "segment_oracle": {
+        "seconds": 221,
+        "raw_ari": 0.3222566243179225,
+        "oracle_ari": 0.5647790847590678,
+        "oracle_accuracy": 0.7194570135746606,
+        "oracle_correct_seconds": 159,
+        "oracle_macro_f1": 0.47579433505629215,
+        "oracle_weighted_f1": 0.7198930092688782,
+        "gt_unique_classes": 8
+      },
+      "cluster_mapping": {
+        "0": "Pick asset from warehouse",
+        "1": "Install and configure asset",
+        "2": "Create system entry for asset",
+        "3": "Unpack asset",
+        "4": "Install and configure asset",
+        "5": "Not specified",
+        "6": "Create system entry for asset",
+        "7": "Not specified"
+      },
+      "segment_mapping_phase4_strict": {
+        "1": "Pick asset from warehouse",
+        "2": "Install and configure asset",
+        "3": "Not specified",
+        "4": "Create system entry for asset",
+        "5": "Unpack asset",
+        "6": "Install and configure asset",
+        "7": "Not specified",
+        "8": "Not specified",
+        "9": "Not specified",
+        "10": "Create system entry for asset",
+        "11": "Not specified"
+      },
+      "segment_mapping": {
+        "1": "Pick asset from warehouse",
+        "2": "Install and configure asset",
+        "3": "Not specified",
+        "4": "Create system entry for asset",
+        "5": "Unpack asset",
+        "6": "Install and configure asset",
+        "8": "Install and configure asset",
+        "9": "Not specified",
+        "10": "Create system entry for asset",
+        "11": "Not specified"
+      },
+      "segments_count": 11,
+      "clusters_count": 8
+    },
+    "combined": {
+      "cluster_oracle": {
+        "seconds": 614,
+        "raw_ari": 0.19825428453159075,
+        "oracle_ari": 0.270464695986011,
+        "oracle_accuracy": 0.5407166123778502,
+        "oracle_correct_seconds": 332,
+        "oracle_macro_f1": 0.3047084400176462,
+        "oracle_weighted_f1": 0.509954917704302,
+        "gt_unique_classes": 14
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 614,
+        "raw_ari": 0.19825428453159075,
+        "oracle_ari": 0.45951705835970263,
+        "oracle_accuracy": 0.6628664495114006,
+        "oracle_correct_seconds": 407,
+        "oracle_macro_f1": 0.38650692187696817,
+        "oracle_weighted_f1": 0.624235558397733,
+        "gt_unique_classes": 14
+      },
+      "segment_oracle": {
+        "seconds": 614,
+        "raw_ari": 0.2349100943989055,
+        "oracle_ari": 0.4653128774434454,
+        "oracle_accuracy": 0.6693811074918566,
+        "oracle_correct_seconds": 411,
+        "oracle_macro_f1": 0.39720409604304263,
+        "oracle_weighted_f1": 0.632233820458694,
+        "gt_unique_classes": 14
+      },
+      "segments_count": 31
+    }
+  },
+  "labeled_only": {
+    "scene01": {
+      "cluster_oracle": {
+        "seconds": 315,
+        "raw_ari": 0.16247967330875493,
+        "oracle_ari": 0.17752147324765205,
+        "oracle_accuracy": 0.5365079365079365,
+        "oracle_correct_seconds": 169,
+        "oracle_macro_f1": 0.3065532279897605,
+        "oracle_weighted_f1": 0.48039677804136005,
+        "gt_unique_classes": 7
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 315,
+        "raw_ari": 0.16247967330875493,
+        "oracle_ari": 0.5445889921079864,
+        "oracle_accuracy": 0.7396825396825397,
+        "oracle_correct_seconds": 233,
+        "oracle_macro_f1": 0.5596396594871317,
+        "oracle_weighted_f1": 0.6858574349477915,
+        "gt_unique_classes": 7
+      },
+      "segment_oracle": {
+        "seconds": 315,
+        "raw_ari": 0.2515835307855594,
+        "oracle_ari": 0.5454004917080577,
+        "oracle_accuracy": 0.746031746031746,
+        "oracle_correct_seconds": 235,
+        "oracle_macro_f1": 0.574877754725227,
+        "oracle_weighted_f1": 0.6919526730430295,
+        "gt_unique_classes": 7
+      },
+      "cluster_mapping": {
+        "0": "Pick asset from warehouse",
+        "1": "Check-Out asset to user",
+        "2": "Check-Out asset to user",
+        "3": "Enter room",
+        "4": "Check asset quality",
+        "5": "Check-Out asset to user",
+        "6": "Pick asset from warehouse",
+        "7": "Check asset quality"
+      },
+      "segment_mapping_phase4_strict": {
+        "1": "Pick asset from warehouse",
+        "2": "Pick asset from warehouse",
+        "3": "Pick asset from warehouse",
+        "4": "Check-Out asset to user",
+        "5": "Check-Out asset to user",
+        "6": "Enter room",
+        "7": "Pick asset from warehouse",
+        "8": "Check asset quality",
+        "9": "Check-Out asset to user",
+        "10": "Pick asset from warehouse",
+        "11": "Pick asset from warehouse",
+        "12": "Pick asset from warehouse",
+        "13": "Check asset quality",
+        "14": "Check-Out asset to user",
+        "15": "Check-Out asset to user",
+        "16": "Check-Out asset to user",
+        "17": "Handover asset to user",
+        "18": "Not specified",
+        "19": "Not specified",
+        "20": "Leave room"
+      },
+      "segment_mapping": {
+        "1": "Pick asset from warehouse",
+        "2": "Pick asset from warehouse",
+        "3": "Pick asset from warehouse",
+        "4": "Check-Out asset to user",
+        "5": "Check-Out asset to user",
+        "6": "Enter room",
+        "7": "Pick asset from warehouse",
+        "8": "Check asset quality",
+        "9": "Check-Out asset to user",
+        "10": "Pick asset from warehouse",
+        "11": "Pick asset from warehouse",
+        "12": "Pick asset from warehouse",
+        "13": "Check asset quality",
+        "14": "Check-Out asset to user",
+        "15": "Check-Out asset to user",
+        "16": "Check-Out asset to user",
+        "17": "Handover asset to user",
+        "18": "Handover asset to user",
+        "19": "Handover asset to user",
+        "20": "Leave room"
+      },
+      "segments_count": 20,
+      "clusters_count": 8
+    },
+    "scene02": {
+      "cluster_oracle": {
+        "seconds": 171,
+        "raw_ari": 0.35136798682558573,
+        "oracle_ari": 0.5941380751216541,
+        "oracle_accuracy": 0.7309941520467836,
+        "oracle_correct_seconds": 125,
+        "oracle_macro_f1": 0.5155095388357772,
+        "oracle_weighted_f1": 0.7370623131168798,
+        "gt_unique_classes": 7
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 171,
+        "raw_ari": 0.35136798682558573,
+        "oracle_ari": 0.5837924428008493,
+        "oracle_accuracy": 0.7192982456140351,
+        "oracle_correct_seconds": 123,
+        "oracle_macro_f1": 0.5159490992753376,
+        "oracle_weighted_f1": 0.7306025740255617,
+        "gt_unique_classes": 7
+      },
+      "segment_oracle": {
+        "seconds": 171,
+        "raw_ari": 0.34655257386237576,
+        "oracle_ari": 0.6028574924100749,
+        "oracle_accuracy": 0.7368421052631579,
+        "oracle_correct_seconds": 126,
+        "oracle_macro_f1": 0.5224611057873442,
+        "oracle_weighted_f1": 0.7433980955930131,
+        "gt_unique_classes": 7
+      },
+      "cluster_mapping": {
+        "0": "Pick asset from warehouse",
+        "1": "Install and configure asset",
+        "2": "Create system entry for asset",
+        "3": "Unpack asset",
+        "4": "Install and configure asset",
+        "5": "Install and configure asset",
+        "6": "Create system entry for asset",
+        "7": "Move asset to storage"
+      },
+      "segment_mapping_phase4_strict": {
+        "1": "Pick asset from warehouse",
+        "2": "Install and configure asset",
+        "3": "Not specified",
+        "4": "Create system entry for asset",
+        "5": "Unpack asset",
+        "6": "Install and configure asset",
+        "7": "Not specified",
+        "8": "Not specified",
+        "9": "Install and configure asset",
+        "10": "Create system entry for asset",
+        "11": "Move asset to storage"
+      },
+      "segment_mapping": {
+        "1": "Pick asset from warehouse",
+        "2": "Install and configure asset",
+        "3": "Install and configure asset",
+        "4": "Create system entry for asset",
+        "5": "Unpack asset",
+        "6": "Install and configure asset",
+        "8": "Install and configure asset",
+        "9": "Install and configure asset",
+        "10": "Create system entry for asset",
+        "11": "Move asset to storage"
+      },
+      "segments_count": 11,
+      "clusters_count": 8
+    },
+    "combined": {
+      "cluster_oracle": {
+        "seconds": 486,
+        "raw_ari": 0.27636492482750097,
+        "oracle_ari": 0.37012927082185615,
+        "oracle_accuracy": 0.6049382716049383,
+        "oracle_correct_seconds": 294,
+        "oracle_macro_f1": 0.3796309186361802,
+        "oracle_weighted_f1": 0.5702939052779218,
+        "gt_unique_classes": 13
+      },
+      "segment_oracle_phase4_strict": {
+        "seconds": 486,
+        "raw_ari": 0.27636492482750097,
+        "oracle_ari": 0.6179670287995965,
+        "oracle_accuracy": 0.7325102880658436,
+        "oracle_correct_seconds": 356,
+        "oracle_macro_f1": 0.5120339583622915,
+        "oracle_weighted_f1": 0.7015553064175164,
+        "gt_unique_classes": 13
+      },
+      "segment_oracle": {
+        "seconds": 486,
+        "raw_ari": 0.3201539122860964,
+        "oracle_ari": 0.6220408234106524,
+        "oracle_accuracy": 0.742798353909465,
+        "oracle_correct_seconds": 361,
+        "oracle_macro_f1": 0.5237455516123463,
+        "oracle_weighted_f1": 0.7100080516603849,
+        "gt_unique_classes": 13
+      },
+      "segments_count": 31
+    }
+  },
+  "segments_gt_detail": {
+    "scene01": [
+      {
+        "scene": "scene01",
+        "segment_id": 1,
+        "cluster_id": 0,
+        "start_frame": 1,
+        "end_frame": 716,
+        "start_s": 0.067,
+        "end_s": 47.8,
+        "duration_s": 47.733,
+        "assigned_seconds": 48,
+        "full_contained_seconds": 46,
+        "labeled_seconds": 36,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 0.4583,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 0.6111,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 22,
+          "Not specified": 12,
+          "Chat": 9,
+          "Enter room": 5
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 2,
+        "cluster_id": 1,
+        "start_frame": 717,
+        "end_frame": 790,
+        "start_s": 47.8,
+        "end_s": 52.733,
+        "duration_s": 4.933,
+        "assigned_seconds": 5,
+        "full_contained_seconds": 4,
+        "labeled_seconds": 5,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 5
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 3,
+        "cluster_id": 0,
+        "start_frame": 791,
+        "end_frame": 893,
+        "start_s": 52.733,
+        "end_s": 59.6,
+        "duration_s": 6.867,
+        "assigned_seconds": 7,
+        "full_contained_seconds": 6,
+        "labeled_seconds": 5,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 0.4286,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 0.6,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 3,
+          "Not specified": 2,
+          "Check asset quality": 2
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 4,
+        "cluster_id": 1,
+        "start_frame": 894,
+        "end_frame": 1918,
+        "start_s": 59.6,
+        "end_s": 127.933,
+        "duration_s": 68.333,
+        "assigned_seconds": 68,
+        "full_contained_seconds": 67,
+        "labeled_seconds": 59,
+        "gt_majority_all": "Check-Out asset to user",
+        "gt_majority_all_ratio": 0.5441,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 0.6271,
+        "gt_counts_all": {
+          "Check-Out asset to user": 37,
+          "Check asset quality": 22,
+          "Not specified": 9
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 5,
+        "cluster_id": 2,
+        "start_frame": 1919,
+        "end_frame": 2374,
+        "start_s": 127.933,
+        "end_s": 158.333,
+        "duration_s": 30.4,
+        "assigned_seconds": 30,
+        "full_contained_seconds": 30,
+        "labeled_seconds": 24,
+        "gt_majority_all": "Check-Out asset to user",
+        "gt_majority_all_ratio": 0.5333,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 0.6667,
+        "gt_counts_all": {
+          "Check-Out asset to user": 16,
+          "Not specified": 6,
+          "Handover asset to user": 4,
+          "Leave room": 4
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 6,
+        "cluster_id": 3,
+        "start_frame": 2375,
+        "end_frame": 2670,
+        "start_s": 158.333,
+        "end_s": 178.067,
+        "duration_s": 19.733,
+        "assigned_seconds": 20,
+        "full_contained_seconds": 19,
+        "labeled_seconds": 3,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.85,
+        "gt_majority_labeled": "Enter room",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Not specified": 17,
+          "Enter room": 3
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 7,
+        "cluster_id": 2,
+        "start_frame": 2671,
+        "end_frame": 2990,
+        "start_s": 178.067,
+        "end_s": 199.4,
+        "duration_s": 21.333,
+        "assigned_seconds": 21,
+        "full_contained_seconds": 20,
+        "labeled_seconds": 17,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 0.4286,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 0.5294,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 9,
+          "Chat": 7,
+          "Not specified": 4,
+          "Enter room": 1
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 8,
+        "cluster_id": 4,
+        "start_frame": 2991,
+        "end_frame": 3276,
+        "start_s": 199.4,
+        "end_s": 218.467,
+        "duration_s": 19.067,
+        "assigned_seconds": 19,
+        "full_contained_seconds": 18,
+        "labeled_seconds": 19,
+        "gt_majority_all": "Check asset quality",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Check asset quality",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Check asset quality": 19
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 9,
+        "cluster_id": 5,
+        "start_frame": 3277,
+        "end_frame": 3900,
+        "start_s": 218.467,
+        "end_s": 260.067,
+        "duration_s": 41.6,
+        "assigned_seconds": 42,
+        "full_contained_seconds": 41,
+        "labeled_seconds": 34,
+        "gt_majority_all": "Check-Out asset to user",
+        "gt_majority_all_ratio": 0.4762,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 0.5882,
+        "gt_counts_all": {
+          "Check-Out asset to user": 20,
+          "Not specified": 8,
+          "Enter room": 5,
+          "Chat": 5,
+          "Handover asset to user": 4
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 10,
+        "cluster_id": 6,
+        "start_frame": 3901,
+        "end_frame": 4499,
+        "start_s": 260.067,
+        "end_s": 300.0,
+        "duration_s": 39.933,
+        "assigned_seconds": 40,
+        "full_contained_seconds": 39,
+        "labeled_seconds": 40,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 0.8,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 0.8,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 32,
+          "Chat": 8
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 11,
+        "cluster_id": 7,
+        "start_frame": 4500,
+        "end_frame": 4517,
+        "start_s": 300.0,
+        "end_s": 301.2,
+        "duration_s": 1.2,
+        "assigned_seconds": 1,
+        "full_contained_seconds": 1,
+        "labeled_seconds": 1,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 1
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 12,
+        "cluster_id": 6,
+        "start_frame": 4518,
+        "end_frame": 4611,
+        "start_s": 301.2,
+        "end_s": 307.467,
+        "duration_s": 6.267,
+        "assigned_seconds": 6,
+        "full_contained_seconds": 5,
+        "labeled_seconds": 6,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 6
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 13,
+        "cluster_id": 7,
+        "start_frame": 4612,
+        "end_frame": 4872,
+        "start_s": 307.467,
+        "end_s": 324.867,
+        "duration_s": 17.4,
+        "assigned_seconds": 18,
+        "full_contained_seconds": 16,
+        "labeled_seconds": 14,
+        "gt_majority_all": "Check asset quality",
+        "gt_majority_all_ratio": 0.6111,
+        "gt_majority_labeled": "Check asset quality",
+        "gt_majority_labeled_ratio": 0.7857,
+        "gt_counts_all": {
+          "Check asset quality": 11,
+          "Not specified": 4,
+          "Pick asset from warehouse": 3
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 14,
+        "cluster_id": 6,
+        "start_frame": 4873,
+        "end_frame": 5469,
+        "start_s": 324.867,
+        "end_s": 364.667,
+        "duration_s": 39.8,
+        "assigned_seconds": 40,
+        "full_contained_seconds": 39,
+        "labeled_seconds": 33,
+        "gt_majority_all": "Check-Out asset to user",
+        "gt_majority_all_ratio": 0.825,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Check-Out asset to user": 33,
+          "Not specified": 7
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 15,
+        "cluster_id": 7,
+        "start_frame": 5470,
+        "end_frame": 5524,
+        "start_s": 364.667,
+        "end_s": 368.333,
+        "duration_s": 3.667,
+        "assigned_seconds": 3,
+        "full_contained_seconds": 3,
+        "labeled_seconds": 3,
+        "gt_majority_all": "Check-Out asset to user",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Check-Out asset to user": 3
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 16,
+        "cluster_id": 6,
+        "start_frame": 5525,
+        "end_frame": 5604,
+        "start_s": 368.333,
+        "end_s": 373.667,
+        "duration_s": 5.333,
+        "assigned_seconds": 6,
+        "full_contained_seconds": 4,
+        "labeled_seconds": 3,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.5,
+        "gt_majority_labeled": "Check-Out asset to user",
+        "gt_majority_labeled_ratio": 0.6667,
+        "gt_counts_all": {
+          "Not specified": 3,
+          "Check-Out asset to user": 2,
+          "Handover asset to user": 1
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 17,
+        "cluster_id": 7,
+        "start_frame": 5605,
+        "end_frame": 5715,
+        "start_s": 373.667,
+        "end_s": 381.067,
+        "duration_s": 7.4,
+        "assigned_seconds": 7,
+        "full_contained_seconds": 7,
+        "labeled_seconds": 7,
+        "gt_majority_all": "Handover asset to user",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Handover asset to user",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Handover asset to user": 7
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 18,
+        "cluster_id": 6,
+        "start_frame": 5716,
+        "end_frame": 5723,
+        "start_s": 381.067,
+        "end_s": 381.6,
+        "duration_s": 0.533,
+        "assigned_seconds": 1,
+        "full_contained_seconds": 0,
+        "labeled_seconds": 1,
+        "gt_majority_all": "Handover asset to user",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Handover asset to user",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Handover asset to user": 1
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 19,
+        "cluster_id": 7,
+        "start_frame": 5724,
+        "end_frame": 5743,
+        "start_s": 381.6,
+        "end_s": 382.933,
+        "duration_s": 1.333,
+        "assigned_seconds": 1,
+        "full_contained_seconds": 0,
+        "labeled_seconds": 1,
+        "gt_majority_all": "Handover asset to user",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Handover asset to user",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Handover asset to user": 1
+        }
+      },
+      {
+        "scene": "scene01",
+        "segment_id": 20,
+        "cluster_id": 6,
+        "start_frame": 5744,
+        "end_frame": 5882,
+        "start_s": 382.933,
+        "end_s": 392.2,
+        "duration_s": 9.267,
+        "assigned_seconds": 10,
+        "full_contained_seconds": 9,
+        "labeled_seconds": 4,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.6,
+        "gt_majority_labeled": "Leave room",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Not specified": 6,
+          "Leave room": 4
+        }
+      }
+    ],
+    "scene02": [
+      {
+        "scene": "scene02",
+        "segment_id": 1,
+        "cluster_id": 0,
+        "start_frame": 1,
+        "end_frame": 203,
+        "start_s": 0.067,
+        "end_s": 13.6,
+        "duration_s": 13.533,
+        "assigned_seconds": 14,
+        "full_contained_seconds": 12,
+        "labeled_seconds": 14,
+        "gt_majority_all": "Pick asset from warehouse",
+        "gt_majority_all_ratio": 0.7857,
+        "gt_majority_labeled": "Pick asset from warehouse",
+        "gt_majority_labeled_ratio": 0.7857,
+        "gt_counts_all": {
+          "Pick asset from warehouse": 11,
+          "Unpack asset": 3
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 2,
+        "cluster_id": 1,
+        "start_frame": 204,
+        "end_frame": 453,
+        "start_s": 13.6,
+        "end_s": 30.267,
+        "duration_s": 16.667,
+        "assigned_seconds": 16,
+        "full_contained_seconds": 16,
+        "labeled_seconds": 16,
+        "gt_majority_all": "Install and configure asset",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Install and configure asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Install and configure asset": 16
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 3,
+        "cluster_id": 0,
+        "start_frame": 454,
+        "end_frame": 621,
+        "start_s": 30.267,
+        "end_s": 41.467,
+        "duration_s": 11.2,
+        "assigned_seconds": 11,
+        "full_contained_seconds": 10,
+        "labeled_seconds": 1,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.9091,
+        "gt_majority_labeled": "Install and configure asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Not specified": 10,
+          "Install and configure asset": 1
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 4,
+        "cluster_id": 2,
+        "start_frame": 622,
+        "end_frame": 1258,
+        "start_s": 41.467,
+        "end_s": 83.933,
+        "duration_s": 42.467,
+        "assigned_seconds": 43,
+        "full_contained_seconds": 41,
+        "labeled_seconds": 43,
+        "gt_majority_all": "Create system entry for asset",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Create system entry for asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Create system entry for asset": 43
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 5,
+        "cluster_id": 3,
+        "start_frame": 1259,
+        "end_frame": 2270,
+        "start_s": 83.933,
+        "end_s": 151.4,
+        "duration_s": 67.467,
+        "assigned_seconds": 67,
+        "full_contained_seconds": 67,
+        "labeled_seconds": 57,
+        "gt_majority_all": "Unpack asset",
+        "gt_majority_all_ratio": 0.2388,
+        "gt_majority_labeled": "Unpack asset",
+        "gt_majority_labeled_ratio": 0.2807,
+        "gt_counts_all": {
+          "Unpack asset": 16,
+          "Install and configure asset": 15,
+          "Test asset quality and functionality": 12,
+          "Not specified": 10,
+          "Move asset to storage": 6,
+          "Create system entry for asset": 5,
+          "Pick asset from self service desk": 3
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 6,
+        "cluster_id": 4,
+        "start_frame": 2271,
+        "end_frame": 2457,
+        "start_s": 151.4,
+        "end_s": 163.867,
+        "duration_s": 12.467,
+        "assigned_seconds": 13,
+        "full_contained_seconds": 11,
+        "labeled_seconds": 13,
+        "gt_majority_all": "Install and configure asset",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Install and configure asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Install and configure asset": 13
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 7,
+        "cluster_id": 5,
+        "start_frame": 2458,
+        "end_frame": 2465,
+        "start_s": 163.867,
+        "end_s": 164.4,
+        "duration_s": 0.533,
+        "assigned_seconds": 0,
+        "full_contained_seconds": 0,
+        "labeled_seconds": 0,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.0,
+        "gt_majority_labeled": "Not specified",
+        "gt_majority_labeled_ratio": 0.0,
+        "gt_counts_all": {}
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 8,
+        "cluster_id": 4,
+        "start_frame": 2466,
+        "end_frame": 2485,
+        "start_s": 164.4,
+        "end_s": 165.733,
+        "duration_s": 1.333,
+        "assigned_seconds": 2,
+        "full_contained_seconds": 0,
+        "labeled_seconds": 2,
+        "gt_majority_all": "Install and configure asset",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Install and configure asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Install and configure asset": 2
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 9,
+        "cluster_id": 5,
+        "start_frame": 2486,
+        "end_frame": 2803,
+        "start_s": 165.733,
+        "end_s": 186.933,
+        "duration_s": 21.2,
+        "assigned_seconds": 21,
+        "full_contained_seconds": 20,
+        "labeled_seconds": 1,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.9524,
+        "gt_majority_labeled": "Install and configure asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Not specified": 20,
+          "Install and configure asset": 1
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 10,
+        "cluster_id": 6,
+        "start_frame": 2804,
+        "end_frame": 3078,
+        "start_s": 186.933,
+        "end_s": 205.267,
+        "duration_s": 18.333,
+        "assigned_seconds": 18,
+        "full_contained_seconds": 18,
+        "labeled_seconds": 18,
+        "gt_majority_all": "Create system entry for asset",
+        "gt_majority_all_ratio": 1.0,
+        "gt_majority_labeled": "Create system entry for asset",
+        "gt_majority_labeled_ratio": 1.0,
+        "gt_counts_all": {
+          "Create system entry for asset": 18
+        }
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 11,
+        "cluster_id": 7,
+        "start_frame": 3079,
+        "end_frame": 3310,
+        "start_s": 205.267,
+        "end_s": 220.733,
+        "duration_s": 15.467,
+        "assigned_seconds": 16,
+        "full_contained_seconds": 14,
+        "labeled_seconds": 6,
+        "gt_majority_all": "Not specified",
+        "gt_majority_all_ratio": 0.625,
+        "gt_majority_labeled": "Move asset to storage",
+        "gt_majority_labeled_ratio": 0.8333,
+        "gt_counts_all": {
+          "Not specified": 10,
+          "Move asset to storage": 5,
+          "Create system entry for asset": 1
+        }
+      }
+    ]
+  }
+}

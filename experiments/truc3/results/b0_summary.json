@@ -1,0 +1,250 @@
+{
+  "generated_at": "2026-11-30T10:56:28+07:00",
+  "provider": "twelvelabs",
+  "model": "pegasus1.6",
+  "ffprobe_on_path": null,
+  "b0_batch": {
+    "per_scene": {
+      "scene01": {
+        "status": "ok",
+        "segments": 20,
+        "wall_s": 32.547,
+        "upload_called": true,
+        "upload_s": 8.5657,
+        "retrieve_calls": 3,
+        "retrieve_s": 0.5576,
+        "analyze_attempts": 1,
+        "analyze_latency_s": 16.882,
+        "result_cache_hit": false,
+        "input_tokens": 62271,
+        "output_tokens": 1161,
+        "error": null
+      },
+      "scene02": {
+        "status": "ok",
+        "segments": 11,
+        "wall_s": 40.641,
+        "upload_called": true,
+        "upload_s": 19.621,
+        "retrieve_calls": 1,
+        "retrieve_s": 0.1945,
+        "analyze_attempts": 1,
+        "analyze_latency_s": 17.2895,
+        "result_cache_hit": false,
+        "input_tokens": 62860,
+        "output_tokens": 1086,
+        "error": null
+      }
+    },
+    "requests_total": 2,
+    "requests_ok": 2,
+    "requests_error": 0,
+    "retries": 0,
+    "segments_parsed_ok": 31,
+    "parse_success_rate_pct": 100.0,
+    "total_wall_s": 73.188,
+    "total_upload_s": 28.1867,
+    "total_analyze_s": 34.1715,
+    "mean_analyze_latency_s": 17.0858,
+    "total_input_tokens": 125131,
+    "total_output_tokens": 2247,
+    "unclear_count": 1,
+    "unclear_rate_pct": 3.23,
+    "unique_labels_count": 21,
+    "unique_labels": [
+      "Adjusting laptop position",
+      "Adjusting monitor position",
+      "Carrying box to desk",
+      "Closing cabinet door",
+      "Handing over device",
+      "Handling bottle and sitting down",
+      "Handling bottle at desk",
+      "Holding laptop",
+      "Opening cabinet and retrieving item",
+      "Opening cabinet door",
+      "Placing box on desk",
+      "Retrieving item from shelf",
+      "Sitting down at desk",
+      "Standing up and walking around room",
+      "Standing up and walking away",
+      "Standing up from chair",
+      "Typing on laptop",
+      "Unclear activity",
+      "Walking away from desk",
+      "Walking to desk and sitting down",
+      "Walking towards the cabinet"
+    ],
+    "uncertainty_distribution": {
+      "low": 29,
+      "high": 1,
+      "medium": 1
+    },
+    "bow_action_distribution": {
+      "not_applicable": 31
+    },
+    "bow_non_not_applicable_count": 0,
+    "bow_non_not_applicable_pct": 0.0,
+    "exact_string_match_segments": 0,
+    "normalized_string_match_segments": 0,
+    "exact_match_pct": 0.0,
+    "normalized_match_pct": 0.0
+  },
+  "b0_indiv": {
+    "per_scene": {
+      "scene01": {
+        "segments": 20,
+        "ok": 19,
+        "error": 1,
+        "retries": 0,
+        "wall_s": 407.3847,
+        "analyze_total_s": 387.8446,
+        "mean_analyze_latency_s": 19.3922,
+        "input_tokens": 1221055,
+        "output_tokens": 2136
+      },
+      "scene02": {
+        "segments": 11,
+        "ok": 2,
+        "error": 9,
+        "retries": 0,
+        "wall_s": 38.4903,
+        "analyze_total_s": 29.4467,
+        "mean_analyze_latency_s": 2.677,
+        "input_tokens": 124564,
+        "output_tokens": 212
+      }
+    },
+    "requests_total": 31,
+    "requests_ok": 21,
+    "requests_error": 10,
+    "retries": 0,
+    "segments_parsed_ok": 21,
+    "parse_success_rate_pct": 67.74,
+    "ffprobe_full_video_fallback_count": 31,
+    "total_wall_s": 445.875,
+    "total_upload_s": 0.0,
+    "total_analyze_s": 417.2913,
+    "mean_analyze_latency_s": 13.461,
+    "total_input_tokens": 1345619,
+    "total_output_tokens": 2348,
+    "unclear_count": 0,
+    "unclear_rate_pct": 0.0,
+    "unique_labels_count": 16,
+    "unique_labels": [
+      "Adjusting laptop on desk",
+      "Adjusting monitor",
+      "Adjusting monitor stand",
+      "Carrying box to desk",
+      "Handing over a laptop",
+      "Opening cabinet door",
+      "Operating laptop",
+      "Placing box on desk",
+      "Reaching for shelf items",
+      "Retrieving item from cabinet",
+      "Retrieving items from shelf",
+      "Retrieving laptop from shelf",
+      "Sitting down at desk",
+      "Standing up from chair",
+      "Typing on laptop",
+      "Using smartphone"
+    ],
+    "uncertainty_distribution": {
+      "low": 21
+    },
+    "bow_action_distribution": {
+      "not_applicable": 21
+    },
+    "bow_non_not_applicable_count": 0,
+    "bow_non_not_applicable_pct": 0.0,
+    "exact_string_match_segments": 0,
+    "normalized_string_match_segments": 0,
+    "exact_match_pct": 0.0,
+    "normalized_match_pct": 0.0,
+    "errors_detail": [
+      {
+        "scene": "scene01",
+        "segment_id": 1,
+        "error_type": "ActivityResponseError",
+        "error_kind": "invalid_response",
+        "error": "pegasus1.6: label must be 2-to-6 words, at most 100 characters, with alphabetic text. See label_suggester ERROR diagnostics."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 3,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 4,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 5,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 6,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 7,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 8,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 9,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 10,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      },
+      {
+        "scene": "scene02",
+        "segment_id": 11,
+        "error_type": "TwelveLabsError",
+        "error_kind": "provider_quota",
+        "error": "TwelveLabs plan allowance/credits exhausted. Continue manually or review your plan; no provider or credential switched."
+      }
+    ]
+  },
+  "second_level_string_match": {
+    "b0_batch": {
+      "all_614s_exact_pct": 0.0,
+      "all_614s_norm_pct": 0.0,
+      "labeled_486s_exact_pct": 0.0,
+      "labeled_486s_norm_pct": 0.0
+    },
+    "b0_indiv": {
+      "all_614s_exact_pct": 0.0,
+      "all_614s_norm_pct": 0.0,
+      "labeled_486s_exact_pct": 0.0,
+      "labeled_486s_norm_pct": 0.0
+    }
+  }
+}
