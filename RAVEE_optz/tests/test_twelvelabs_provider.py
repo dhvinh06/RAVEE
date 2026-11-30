@@ -36,7 +36,7 @@ def sdk_response(value):
 
 def activity():
     return dict(label='Move object', evidence='The hand moves the object inside this segment.',
-                uncertainty='low', target_visible=True, bow_action='not_applicable')
+                uncertainty='low', target_visible=True)
 
 
 def complete_proposal(records):

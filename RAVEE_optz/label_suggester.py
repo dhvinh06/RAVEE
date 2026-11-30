@@ -36,28 +36,90 @@ _ENCODE_FPS = 6.0
 _GEMINI_SAMPLE_FPS = 3.0
 _MAX_IMAGE_EDGE = 480
 _CONTEXT_SECONDS = 3.0
+_DEFAULT_TEMPERATURE = 0.1
+_TRAILING_PUNCT = ' .,:;!?"\''
 _LOGGER = logging.getLogger(__name__)
 
-# This is the existing V3 contract, now declared to generateContent rather than
-# requested only in prose. Application validation remains authoritative.
-_ACTIVITY_SCHEMA = {
-    'type': 'object',
-    'properties': {
-        'label': {'type': 'string', 'description': 'Specific visible target action, 2 to 6 words, at most 100 characters.'},
-        'evidence': {'type': 'string', 'description': 'Directly visible TARGET motion/state change; not a list or object.'},
+
+def normalize_allowed_labels(allowed_labels):
+    """Validate and deduplicate closed-set labels, preserving exact original casing/order."""
+    if allowed_labels is None:
+        return None
+    if isinstance(allowed_labels, (str, bytes)):
+        raise ValueError('allowed_labels must be a sequence of activity strings, not a single string')
+    normalized, seen = [], set()
+    for item in allowed_labels:
+        if not isinstance(item, str):
+            raise ValueError('Each entry in allowed_labels must be a non-empty string')
+        cleaned = ' '.join(item.split())
+        if not cleaned:
+            raise ValueError('Each entry in allowed_labels must be a non-empty string')
+        folded = cleaned.casefold()
+        if folded not in seen:
+            seen.add(folded)
+            normalized.append(cleaned)
+    if not normalized:
+        raise ValueError('allowed_labels must contain at least one activity label')
+    return tuple(normalized)
+
+
+def _validate_temperature(temperature, default):
+    value = default if temperature is None else temperature
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0.0 <= value <= 2.0:
+        raise ValueError('temperature must be a finite number between 0.0 and 2.0')
+    return float(value)
+
+
+def build_activity_schema(*, allowed_labels=None, include_alternatives=False):
+    """Build the structured JSON schema for Open-vocab or Closed-set segment labeling."""
+    canonical = normalize_allowed_labels(allowed_labels)
+    if canonical is not None:
+        label_spec = {
+            'type': 'string',
+            'enum': list(canonical),
+            'description': 'Exact workflow activity label selected from the allowed_labels list.',
+        }
+    else:
+        label_spec = {
+            'type': 'string',
+            'description': 'Concise workflow/activity-level label, 1 to 10 words, at most 100 characters.',
+        }
+    properties = {
+        'label': label_spec,
+        'evidence': {
+            'type': 'string',
+            'description': 'Directly visible actors, objects, and state changes inside the target segment.',
+        },
         'uncertainty': {'type': 'string', 'enum': ['low', 'medium', 'high']},
         'target_visible': {'type': 'boolean'},
-        'bow_action': {'type': 'string', 'enum': ['tie_new', 'tighten_existing', 'adjust_existing',
-                                                'not_applicable', 'unclear']},
-    },
-    'required': ['label', 'evidence', 'uncertainty', 'target_visible', 'bow_action'],
-    'additionalProperties': False,
-}
+    }
+    required = ['label', 'evidence', 'uncertainty', 'target_visible']
+    if include_alternatives:
+        alt_item = {'type': 'string', 'enum': list(canonical)} if canonical is not None else {'type': 'string'}
+        properties['alternatives'] = {
+            'type': 'array',
+            'items': alt_item,
+            'minItems': 0,
+            'maxItems': 2,
+            'description': 'Up to 2 concise alternative activity labels ordered by plausibility; empty array if none.',
+        }
+        required.append('alternatives')
+    return {
+        'type': 'object',
+        'properties': properties,
+        'required': required,
+        'additionalProperties': False,
+    }
 
 
-def _generation_config(model, types):
-    return generation_config(model, types,
-        dict(temperature=0.1, max_output_tokens=512), _ACTIVITY_SCHEMA)
+_ACTIVITY_SCHEMA = build_activity_schema()
+
+
+def _generation_config(model, types, *, allowed_labels=None, temperature=None, include_alternatives=False):
+    temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
+    schema = build_activity_schema(allowed_labels=allowed_labels, include_alternatives=include_alternatives)
+    max_tokens = 768 if include_alternatives else 512
+    return generation_config(model, types, dict(temperature=temp, max_output_tokens=max_tokens), schema)
 
 
 def _safe_value(value, depth=0):
@@ -137,37 +199,51 @@ def _log_api_error(model, error):
     return classify_error(error).message
 
 _PROMPT = (
-    'Label ONLY the TARGET SEGMENT for video-based process mining. '
-    'Describe the specific observable action inside this interval, at action level, '
-    'not the overall task, process, scene, finished product, or purpose of the full video. '
-    'First identify the directly visible hand/tool motion and the object it acts on. '
-    'Choose the narrowest verb + object supported by that TARGET motion/state change. '
-    'If a specific manipulation is visible, do not replace it with a broad process label. '
-    'BEFORE CONTEXT and AFTER CONTEXT show object state and continuity only; '
-    'use them only to resolve ambiguity about what is visible in the target, '
-    'never assign an action that occurs only outside the target segment. '
-    'Longer context or a completed object is not evidence that the entire process '
-    'occurs in this segment. Observe visible hand/tool/object motion and state changes inside the target. '
-    'Use an open vocabulary: a concise English verb + object label, 2 to 6 words. '
-    'There is NO fixed activity list. Use the same plain wording for repeated '
-    'observable actions, without inventing differences between continuing segments. '
-    'Evidence must describe directly visible TARGET motion/state change and support '
-    'the exact action named in the label, not merely the object or scene. '
-    'Before/after appearance alone does not prove what occurred behind hands. '
-    'If the specific action is occluded or cannot be distinguished from direct target '
-    'evidence, do not guess or substitute an umbrella activity. '
-    'Use exactly Unclear activity when evidence is insufficient, the target action '
-    'is obscured, or no single action predominates. Never infer hidden intent. '
-    'Return ONLY a JSON object with the existing fields: label (the short action label), '
-    'evidence (directly visible TARGET motion/state change supporting that label), '
-    'uncertainty (low, medium, or high), target_visible (boolean: sufficient direct evidence), '
-    'and bow_action (tie_new, tighten_existing, adjust_existing, not_applicable, or unclear). '
-    'This last field is compatibility metadata, not a candidate activity list: '
-    'tie_new requires visible formation of loops/knot within the target; '
-    'tighten_existing and adjust_existing require visible work on an already formed bow. '
-    'For other activities use not_applicable. If this distinction is occluded use unclear. '
-    'With insufficient evidence set uncertainty high, target_visible false, and label Unclear activity.'
+    'Label ONLY the TARGET SEGMENT for video-based process mining at a consistent workflow/activity level. '
+    'Anchor strictly to the exact target interval [start_seconds, end_seconds_exclusive] (inclusive source frames). '
+    'Identify the dominant observable business/workflow activity performed inside this interval — avoid fragmenting '
+    'a coherent activity step into isolated micro hand movements or posture shifts, and do not substitute the '
+    'overall goal of the entire video. '
+    'BEFORE CONTEXT and AFTER CONTEXT show continuity and object/actor state only; use them strictly to resolve '
+    'ambiguity about what occurs inside the target, and never bleed an action from outside the target boundaries. '
+    'Use an open vocabulary: a concise English verb + object activity label (1 to 10 words, at most 100 characters). '
+    'Reuse the exact same plain wording whenever the same workflow activity recurs across segments. '
+    'Ground evidence strictly in directly visible actors, objects, locations, and state changes inside the target; '
+    'never hallucinate objects or infer hidden intent that is not clearly visible. '
+    'If the segment is occluded, ambiguous, or has insufficient visual evidence for any clear activity, set '
+    'uncertainty to high, target_visible to false, and label to exactly Unclear activity. '
+    'Return ONLY a JSON object matching the declared schema with fields: label, evidence, uncertainty '
+    '(low, medium, or high), and target_visible (boolean).'
 )
+
+_CLOSED_SET_PROMPT = (
+    'Classify ONLY the TARGET SEGMENT for video-based process mining using the provided allowed_labels taxonomy. '
+    'Anchor strictly to the exact target interval [start_seconds, end_seconds_exclusive] (inclusive source frames). '
+    'Select the single activity from allowed_labels that occupies the majority of the target segment duration. '
+    'BEFORE CONTEXT and AFTER CONTEXT provide continuity only; do not drift onto actions occurring before '
+    'start_seconds or after end_seconds_exclusive. '
+    'Ground evidence strictly in directly visible actors, objects, locations, and state transitions inside the '
+    'target segment; never invent objects or actions that are not clearly visible. '
+    'If the segment consists mainly of idle waiting, empty transitions, background movement, or no listed '
+    'workflow activity clearly predominates, select Not specified (when present in allowed_labels) rather than guessing. '
+    'Return ONLY a JSON object matching the declared schema with exact label wording from allowed_labels, '
+    'evidence, uncertainty (low, medium, or high), and target_visible (boolean).'
+)
+
+
+def build_individual_prompt(*, allowed_labels=None, process_context=None, include_alternatives=False):
+    canonical = normalize_allowed_labels(allowed_labels)
+    prompt = _CLOSED_SET_PROMPT if canonical is not None else _PROMPT
+    if canonical is not None:
+        prompt += '\nALLOWED LABELS (choose ONLY one exact string from this list): ' + json.dumps(list(canonical))
+    if include_alternatives:
+        prompt += (
+            '\nAlso populate alternatives with up to 2 concise plausible alternative activity labels '
+            '(ordered by plausibility, excluding the primary label; return an empty list if none apply).'
+        )
+    if process_context and str(process_context).strip():
+        prompt += '\nPROCESS CONTEXT: ' + ' '.join(str(process_context).split())
+    return prompt
 
 
 def _clip_bounds(start_frame, end_frame, fps):
@@ -349,8 +425,32 @@ def _sample_frames(video_path: str | Path, start_frame: int, end_frame: int, sam
         cap.release()
 
 
-def _clean_label(response, *, model=None) -> str:
+def _normalize_single_label(raw_label, *, model, response, text, result, canonical_lookup=None):
+    if not isinstance(raw_label, str):
+        _reject_response(model, f'label must be a string (got {type(raw_label).__name__})', response, text, result)
+    if _redact_text(raw_label) != raw_label:
+        _reject_response(model, 'label contains credential-like content; no label accepted', response, text, result)
+    collapsed = ' '.join(raw_label.split())
+    if canonical_lookup is not None:
+        matched = canonical_lookup.get(collapsed.casefold())
+        if matched is None:
+            matched = canonical_lookup.get(collapsed.strip(_TRAILING_PUNCT).casefold())
+        if matched is None:
+            _reject_response(model, 'label is not in allowed_labels', response, text, result)
+        return matched
+    label = collapsed.strip(_TRAILING_PUNCT)
+    if not 1 <= len(label.split()) <= 10 or len(label) > 100 or not any(char.isalpha() for char in label):
+        _reject_response(model, 'label must be 1-to-10 words, at most 100 characters, with alphabetic text', response, text, result)
+    if label.lower() == 'unclear activity':
+        return 'Unclear activity'
+    return label[0].upper() + label[1:].lower()
+
+
+def _clean_label(response, *, model=None, allowed_labels=None, include_alternatives=False):
     model = model or get_model('label')
+    canonical_allowed = normalize_allowed_labels(allowed_labels)
+    canonical_lookup = ({lbl.casefold(): lbl for lbl in canonical_allowed} if canonical_allowed is not None else None)
+    schema = build_activity_schema(allowed_labels=canonical_allowed, include_alternatives=include_alternatives)
     try:
         text = response.text
     except (ValueError, TypeError, AttributeError) as error:
@@ -377,7 +477,7 @@ def _clean_label(response, *, model=None) -> str:
         _reject_response(model, parse_error, response, text)
     if not isinstance(result, dict):
         _reject_response(model, 'JSON root must be an object', response, text, result)
-    missing = [field for field in _ACTIVITY_SCHEMA['required'] if field not in result]
+    missing = [field for field in schema['required'] if field not in result]
     if missing:
         _reject_response(model, 'missing fields: ' + ', '.join(missing), response, text, result)
     for field in ('label', 'evidence'):
@@ -385,23 +485,40 @@ def _clean_label(response, *, model=None) -> str:
             _reject_response(model, f'{field} must be a string (got {type(result[field]).__name__})', response, text, result)
     if type(result['target_visible']) is not bool:
         _reject_response(model, 'target_visible must be a JSON boolean', response, text, result)
-    for field in ('uncertainty', 'bow_action'):
-        if result[field] not in _ACTIVITY_SCHEMA['properties'][field]['enum']:
-            _reject_response(model, f'{field} must be one of the declared enum values', response, text, result)
-    label = ' '.join(result['label'].split()).strip(' .')
-    if _redact_text(label) != label:
-        _reject_response(model, 'label contains credential-like content; no label accepted', response, text, result)
-    if not 2 <= len(label.split()) <= 6 or len(label) > 100 or not any(char.isalpha() for char in label):
-        _reject_response(model, 'label must be 2-to-6 words, at most 100 characters, with alphabetic text', response, text, result)
-    if (not result['target_visible'] or result['uncertainty'] == 'high'
-            or not result['evidence'].strip() or result['bow_action'] == 'unclear'
-            or label.lower() == 'unclear activity'):
-        return 'Unclear activity'
-    canonical = {'tie_new': 'Tie ribbon bow', 'tighten_existing': 'Tighten ribbon bow',
-                 'adjust_existing': 'Adjust ribbon bow'}
-    if result['bow_action'] in canonical:
-        return canonical[result['bow_action']]
-    return label[0].upper() + label[1:].lower()
+    if result['uncertainty'] not in schema['properties']['uncertainty']['enum']:
+        _reject_response(model, 'uncertainty must be one of the declared enum values', response, text, result)
+
+    label = _normalize_single_label(result['label'], model=model, response=response, text=text,
+                                    result=result, canonical_lookup=canonical_lookup)
+    insufficient = (not result['target_visible'] or result['uncertainty'] == 'high'
+                    or not result['evidence'].strip())
+    if insufficient:
+        if canonical_lookup is not None:
+            if 'not specified' in canonical_lookup:
+                label = canonical_lookup['not specified']
+            elif 'unclear activity' in canonical_lookup:
+                label = canonical_lookup['unclear activity']
+        else:
+            label = 'Unclear activity'
+
+    if not include_alternatives:
+        return label
+
+    raw_alts = result.get('alternatives')
+    if not isinstance(raw_alts, list) or len(raw_alts) > 2:
+        _reject_response(model, 'alternatives must be a list of at most 2 labels', response, text, result)
+    cleaned_alts, seen = [], {label.casefold()}
+    for alt in raw_alts:
+        if not isinstance(alt, str):
+            _reject_response(model, 'each alternative must be a string', response, text, result)
+        if not alt.strip():
+            continue
+        cleaned_alt = _normalize_single_label(alt, model=model, response=response, text=text,
+                                              result=result, canonical_lookup=canonical_lookup)
+        if cleaned_alt.casefold() not in seen:
+            seen.add(cleaned_alt.casefold())
+            cleaned_alts.append(cleaned_alt)
+    return {'label': label, 'alternatives': cleaned_alts}
 
 
 def suggest_activity(
@@ -410,16 +527,21 @@ def suggest_activity(
     end_frame: int,
     sample_count: int = 6,
     *, on_daily_quota=None, on_upload=None, cache_dir=None, progress=None,
-) -> str:
+    allowed_labels=None, process_context=None, temperature=None, include_alternatives=False,
+):
     """Return an unverified suggested activity label for [start_frame,end_frame].
 
     The GUI calls this in a worker thread; it should NOT be called directly
     from Tkinter's event loop. 'Use suggestion' and 'Commit & Next' remain
     manual. This function does not change GUI state or LABEL.
     """
+    canonical_allowed = normalize_allowed_labels(allowed_labels)
+    effective_temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
     if get_provider('label') == 'twelvelabs':
         return _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
-                               on_daily_quota, on_upload, cache_dir, progress)
+                               on_daily_quota, on_upload, cache_dir, progress,
+                               allowed_labels=canonical_allowed, process_context=process_context,
+                               temperature=effective_temp, include_alternatives=include_alternatives)
     credential = resolve_credential()
 
     start_frame, end_frame = int(start_frame), int(end_frame)
@@ -438,7 +560,12 @@ def suggest_activity(
         raise ValueError("RAVEE_SUGGEST_MODE must be 'video' or 'frames'")
 
     fps, windows = _target_context_windows(video_path, start_frame, end_frame)
-    prompt = (_PROMPT + f' Original target: source frames {start_frame}-{end_frame} inclusive. '
+    base_prompt = build_individual_prompt(
+        allowed_labels=canonical_allowed,
+        process_context=process_context,
+        include_alternatives=include_alternatives,
+    )
+    prompt = (base_prompt + f'\nOriginal target: source frames {start_frame}-{end_frame} inclusive. '
               'Media windows are supplied chronologically with separate roles.')
     target_bounds = next((start, end) for role, start, end in windows if role == 'TARGET SEGMENT')
     if target_bounds != (start_frame, end_frame):
@@ -477,25 +604,29 @@ def suggest_activity(
     parts.append(types.Part(text=(
         f'Now label ONLY TARGET SEGMENT source frames {start_frame}-{end_frame}; '
         f'actual supplied target coverage is {target_bounds[0]}-{target_bounds[1]}. '
-        'Use context only to resolve ambiguity. Return the specific visible action, '
-        'not the overall task or process; evidence must support that exact action.')))
+        'Use context only to resolve ambiguity. Return the dominant visible workflow activity, '
+        'not the overall process of the full video; evidence must support that exact activity.')))
     contents = types.Content(parts=parts)
 
     model = get_model('label')
     try:
         with RequestSession(credential, on_daily_quota, factory=create_client) as client:
             response = generate_with_retry(client, dict(model=model, contents=contents,
-                config=_generation_config(model, types)))
+                config=_generation_config(model, types, allowed_labels=canonical_allowed,
+                                          temperature=effective_temp, include_alternatives=include_alternatives)))
     except Exception as error:
         safe_error = _log_api_error(model, error)
         # SDK exception strings can echo request credentials. The redacted
         # diagnostics above retain details; do not print an unsafe cause chain.
         raise RuntimeError(f'{_redact_text(model, 80)}: API request failed: {safe_error}') from None
-    return _clean_label(response, model=model)
+    return _clean_label(response, model=model, allowed_labels=canonical_allowed,
+                        include_alternatives=include_alternatives)
 
 
 def _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
-                     on_daily_quota, on_upload, cache_dir, progress):
+                     on_daily_quota, on_upload, cache_dir, progress,
+                     *, allowed_labels=None, process_context=None, temperature=_DEFAULT_TEMPERATURE,
+                     include_alternatives=False):
     from batch_label_suggester import segment_boundaries
     from twelvelabs_provider import video_metadata, timeline, generation_settings
     records = segment_boundaries([dict(start_frame=int(start_frame), end_frame=int(end_frame))])
@@ -511,9 +642,15 @@ def _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
     end = min(metadata['duration'], target['end_seconds_exclusive'] + context)
     end = min(metadata['duration'], max(end, start + 1.))
     start = max(0., min(start, end - 1.))
-    prompt = _PROMPT + '\n' + json.dumps(dict(target_segment=target,
+    base_prompt = build_individual_prompt(
+        allowed_labels=allowed_labels,
+        process_context=process_context,
+        include_alternatives=include_alternatives,
+    )
+    prompt = base_prompt + '\n' + json.dumps(dict(target_segment=target,
         analysis_window_seconds=[start, end], video=metadata,
         context_usage='Frames before/after the exact target are context only. Label ONLY target_segment.'))
+    schema = build_activity_schema(allowed_labels=allowed_labels, include_alternatives=include_alternatives)
     root = Path(cache_dir) / 'twelvelabs' if cache_dir is not None else None
     adapter = create_adapter('label', cache_dir=root, on_daily_quota=on_daily_quota,
                              on_upload=on_upload, progress=progress)
@@ -522,8 +659,11 @@ def _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
         window = (start + origin, end + origin) if origin is not None else None
         if window is None and progress is not None:
             progress('Video time origin unverified; analyzing full asset with exact target frame timestamps.')
-        return adapter.cached_analysis('individual', video_path, prompt, _ACTIVITY_SCHEMA,
-            generation_settings(1024), lambda response: _clean_label(response, model=adapter.model),
-            window=window, inputs=target)
+        return adapter.cached_analysis('individual', video_path, prompt, schema,
+            generation_settings(1024, temperature=temperature),
+            lambda response: _clean_label(response, model=adapter.model, allowed_labels=allowed_labels,
+                                          include_alternatives=include_alternatives),
+            window=window, inputs=dict(target=target, allowed_labels=list(allowed_labels) if allowed_labels else None,
+                                       process_context=process_context, include_alternatives=include_alternatives))
     finally:
         adapter.close()

@@ -102,9 +102,26 @@ def video_metadata(path):
             'width': int(width), 'height': int(height), 'start_time': _container_start_time(path)}
 
 
+def _cv2_container_start_time(path):
+    """Header-only OpenCV fallback when ffprobe is unavailable on PATH."""
+    cap = cv2.VideoCapture(str(path))
+    try:
+        if not cap.isOpened():
+            return None
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    finally:
+        cap.release()
+    if all(math.isfinite(value) and value > 0 for value in (fps, count)):
+        return 0.0
+    return None
+
+
 def _container_start_time(path):
-    # Analyze windows use absolute container timestamps, not playback-relative
-    # timestamps. Probe metadata only; an unverified origin uses full-video input.
+    # Analyze windows use absolute container timestamps. Prefer ffprobe when
+    # present; otherwise fall back to header-only OpenCV timing (origin 0.0)
+    # so Pegasus individual calls use bounded [start_time, end_time] windows
+    # instead of re-analyzing the complete video.
     probe = shutil.which('ffprobe')
     if probe is not None:
         try:
@@ -116,7 +133,12 @@ def _container_start_time(path):
                 return origin
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
             pass
-    return None
+    return _cv2_container_start_time(path)
+
+
+def api_key_namespace(api_key):
+    """First 12 hex chars of SHA-256(api_key) for safe cache isolation; never stores raw key."""
+    return hashlib.sha256(str(api_key).encode('utf-8')).hexdigest()[:12]
 
 
 def timeline(records, metadata):
@@ -126,8 +148,10 @@ def timeline(records, metadata):
                  end_seconds_exclusive=(row['end_frame'] + 1) / metadata['fps']) for row in records]
 
 
-def generation_settings(max_tokens=8192):
-    return {'temperature': 0.1, 'max_tokens': max_tokens}
+def generation_settings(max_tokens=8192, temperature=0.1):
+    if not math.isfinite(temperature) or not 0.0 <= temperature <= 1.0:
+        raise ValueError('Pegasus temperature must be between 0.0 and 1.0')
+    return {'temperature': float(temperature), 'max_tokens': max_tokens}
 
 
 def _unique_object(pairs):
@@ -207,9 +231,10 @@ class TwelveLabsAdapter:
             raise ValueError('TWELVELABS_MODEL must name a supported Pegasus Analyze model')
         self.model, self.credential = model, Credential('TWELVELABS_API_KEY', key)
         remember_secret(key)
-        # Conservative credential scope + authenticated retrieve prevents a
-        # reference crossing accounts. A key change may require a fresh upload.
-        self.scope = hashlib.sha256(('ravee-twelvelabs-assets-v1:' + key).encode()).hexdigest()
+        # Isolate asset cache records per API key using a 12-char SHA-256
+        # namespace prefix + full credential scope digest (never stores raw key).
+        self.key_namespace = api_key_namespace(key)
+        self.scope = hashlib.sha256(('ravee-twelvelabs-assets-v2:' + self.key_namespace + ':' + key).encode()).hexdigest()
         self.root = Path(cache_dir) if cache_dir is not None else _CACHE_DIR
         self.on_quota, self.on_upload = on_daily_quota, on_upload
         self.notify = progress or (lambda message: None)
@@ -262,15 +287,19 @@ class TwelveLabsAdapter:
             asset = self._call(lambda: self._client().assets.retrieve(asset.id, request_options=_REQUEST_OPTIONS))
         return asset.id
 
+    def asset_cache_path(self, identity):
+        key = _digest({'key_namespace': self.key_namespace, 'scope': self.scope, 'video': identity})
+        return self.root / 'assets' / f'{self.key_namespace}_{key}.json'
+
     def asset(self, path, identity):
         with _ASSET_LOCK:
-            key = _digest({'scope': self.scope, 'video': identity})
-            record_path = self.root / 'assets' / (key + '.json')
+            record_path = self.asset_cache_path(identity)
             try:
                 saved = json.loads(record_path.read_text(encoding='utf-8'))
-                payload = {name: saved[name] for name in ('scope', 'video', 'asset_id')}
-                if (saved['sha256'] != _digest(payload) or saved['scope'] != self.scope
-                        or saved['video'] != identity or not isinstance(saved['asset_id'], str)):
+                payload = {name: saved[name] for name in ('key_namespace', 'scope', 'video', 'asset_id')}
+                if (saved['sha256'] != _digest(payload) or saved['key_namespace'] != self.key_namespace
+                        or saved['scope'] != self.scope or saved['video'] != identity
+                        or not isinstance(saved['asset_id'], str)):
                     raise ValueError('Incompatible asset record')
             except (OSError, ValueError, KeyError, TypeError):
                 saved = None
@@ -305,7 +334,7 @@ class TwelveLabsAdapter:
             if not isinstance(getattr(asset, 'id', None), str) or not asset.id:
                 raise InvalidResponseError('TwelveLabs upload returned no usable asset ID')
             # Persist before polling, so timeout/interruption can resume this asset.
-            saved = {'scope': self.scope, 'video': identity, 'asset_id': asset.id}
+            saved = {'key_namespace': self.key_namespace, 'scope': self.scope, 'video': identity, 'asset_id': asset.id}
             _write(record_path, dict(saved, sha256=_digest(saved)), self.notify)
             if video_identity(path) != identity:
                 raise ValueError('Video changed during TwelveLabs upload; no analysis sent')

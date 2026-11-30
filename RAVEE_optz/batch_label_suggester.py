@@ -19,32 +19,72 @@ from ai_providers import get_provider, create_adapter
 from gemini_runtime import (RequestSession, create_client, generate_with_retry,
                             generation_config, get_model, resolve_credential,
                             redact_text, InvalidResponseError)
-from label_suggester import _ACTIVITY_SCHEMA, _clean_label, _response_metadata
+from label_suggester import (
+    _ACTIVITY_SCHEMA, _clean_label, _response_metadata,
+    _validate_temperature, build_activity_schema, normalize_allowed_labels,
+)
 
 
 _CACHE_DIR = Path(__file__).resolve().parent / 'temp' / 'batch_label_cache'
-_VERSION = 1
+_VERSION = 2
 # Keep the base64-encoded video plus prompt below a conservative 100 MB envelope.
 _MAX_VIDEO_BYTES = 64 * 1024 * 1024
 _MAX_TEXT_BYTES = 1024 * 1024
 _VIDEO_SAMPLE_FPS = 3.0
+_DEFAULT_TEMPERATURE = 0.0
 _MIME_TYPES = {'.mp4': 'video/mp4', '.m4v': 'video/mp4', '.avi': 'video/avi',
                '.mov': 'video/mov', '.mpeg': 'video/mpeg', '.mpg': 'video/mpg',
                '.webm': 'video/webm', '.wmv': 'video/wmv', '.3gp': 'video/3gpp',
                '.flv': 'video/x-flv'}
-_PROMPT = """Label EVERY supplied FINCH segment of this video in a single response.
+
+_PROMPT = """Label EVERY supplied FINCH segment of this video at a consistent workflow/activity level in a single response.
 Return exactly one result per segment_id, including uncertain segments. IDs refer
 to chronological segments, never cluster IDs. Boundaries are inclusive source
-frames; start_seconds and end_seconds_exclusive map them onto the video timeline.
-For each segment give the specific observable atomic action, not an overall task
-or process. Use adjacent video only as context; evidence must describe an action
-inside that exact segment. Do not merge segments or move their boundaries.
-Labels must be concise verb + object, 2 to 6 words, at most 100 characters.
-Distinguish tying a new bow, tightening an existing bow and adjusting its position.
-If visibility or sampling is insufficient, use 'Unclear activity', high uncertainty
-and an honest explanation; do not invent actions in unseen frames. Return only
-the JSON object specified by the response schema, with no markdown or commentary.
+frames; start_seconds and end_seconds_exclusive map each segment strictly onto the video timeline.
+For each segment, anchor tightly to [start_seconds, end_seconds_exclusive] and identify the
+dominant observable workflow/business activity occurring inside that interval.
+Do not fragment a coherent workflow activity into minor posture shifts or isolated micro hand motions,
+and do not replace it with the overall goal of the full video.
+Use adjacent video only for continuity and disambiguation; never drift onto actions occurring before
+start_seconds or after end_seconds_exclusive. Do not merge segments or move their boundaries.
+Use concise, reusable English verb + object activity labels (1 to 10 words, at most 100 characters)
+and reuse the exact same label wording whenever the same workflow activity recurs across segments.
+Ground evidence strictly in directly visible actors, objects, locations, and state changes inside
+that exact segment; never hallucinate objects or unseen actions.
+If visibility or evidence is insufficient, use 'Unclear activity', high uncertainty, target_visible false,
+and an honest explanation. Return only the JSON object specified by the response schema, with no markdown or commentary.
 """
+
+_CLOSED_SET_PROMPT = """Classify EVERY supplied FINCH segment of this video using ONLY the provided allowed_labels taxonomy in a single response.
+Return exactly one result per segment_id, preserving all segment boundaries without merging or shifting them.
+IDs refer to chronological segments, never cluster IDs. Boundaries are inclusive source frames;
+start_seconds and end_seconds_exclusive map each segment strictly onto the video timeline.
+For each segment, inspect strictly the interval [start_seconds, end_seconds_exclusive] and select
+the SINGLE activity from allowed_labels that occupies the majority of that segment's duration.
+Use surrounding footage only to resolve actor/object continuity; do NOT drift onto actions occurring
+before start_seconds or after end_seconds_exclusive.
+Ground evidence strictly in directly visible actors, objects, locations, and state transitions inside
+that exact segment; never invent objects or actions that are not clearly visible.
+If a segment consists mainly of idle waiting, empty walking/transitions, or has no listed workflow
+activity predominating, choose 'Not specified' (when present in allowed_labels) rather than guessing.
+Return ONLY the JSON object specified by the response schema, with label matching an exact string from
+allowed_labels and no markdown or commentary.
+"""
+
+
+def build_batch_prompt(*, allowed_labels=None, process_context=None, include_alternatives=False):
+    canonical = normalize_allowed_labels(allowed_labels)
+    prompt = _CLOSED_SET_PROMPT if canonical is not None else _PROMPT
+    if canonical is not None:
+        prompt += 'ALLOWED LABELS (choose ONLY exact strings from this list): ' + json.dumps(list(canonical)) + '\n'
+    if include_alternatives:
+        prompt += (
+            'For each segment, also populate alternatives with up to 2 concise plausible alternative '
+            'activity labels ordered by plausibility (excluding the primary label; empty array if none).\n'
+        )
+    if process_context and str(process_context).strip():
+        prompt += 'PROCESS CONTEXT: ' + ' '.join(str(process_context).split()) + '\n'
+    return prompt
 
 
 def segment_boundaries(segments):
@@ -65,8 +105,8 @@ def segment_boundaries(segments):
     return records
 
 
-def _schema(records):
-    item = deepcopy(_ACTIVITY_SCHEMA)
+def _schema(records, *, allowed_labels=None, include_alternatives=False):
+    item = build_activity_schema(allowed_labels=allowed_labels, include_alternatives=include_alternatives)
     item['properties']['segment_id'] = {'type': 'integer', 'enum': [r['segment_id'] for r in records]}
     item['required'].append('segment_id')
     return {'type': 'object', 'properties': {'segments': {'type': 'array', 'items': item,
@@ -74,9 +114,12 @@ def _schema(records):
             'required': ['segments'], 'additionalProperties': False}
 
 
-def _generation_config(model, types, records):
-    return generation_config(model, types, dict(temperature=0.1,
-        max_output_tokens=min(65536, max(2048, 256 * len(records) + 1024))), _schema(records))
+def _generation_config(model, types, records, *, allowed_labels=None, temperature=None, include_alternatives=False):
+    temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
+    per_segment_tokens = 320 if include_alternatives else 256
+    return generation_config(model, types, dict(temperature=temp,
+        max_output_tokens=min(65536, max(2048, per_segment_tokens * len(records) + 1024))),
+        _schema(records, allowed_labels=allowed_labels, include_alternatives=include_alternatives))
 
 
 def _unique_object(pairs):
@@ -88,8 +131,11 @@ def _unique_object(pairs):
     return result
 
 
-def _validate_response(response, records, model):
+def _validate_response(response, records, model, *, allowed_labels=None, include_alternatives=False):
     """Validate the complete batch atomically; never accept a partial ID map."""
+    canonical_allowed = normalize_allowed_labels(allowed_labels)
+    item_schema = build_activity_schema(allowed_labels=canonical_allowed, include_alternatives=include_alternatives)
+    expected_item_fields = set(item_schema['required']) | {'segment_id'}
     metadata = _response_metadata(response)
     if (metadata['blocked'] or metadata['truncated'] or
             any(reason not in (None, 'STOP', 'FINISH_REASON_UNSPECIFIED')
@@ -109,13 +155,15 @@ def _validate_response(response, records, model):
         raise InvalidResponseError('Batch response must contain one label for every segment ID')
     labels = {}
     for item in payload['segments']:
-        if not isinstance(item, dict) or set(item) != set(_ACTIVITY_SCHEMA['required']) | {'segment_id'}:
+        if not isinstance(item, dict) or set(item) != expected_item_fields:
             raise InvalidResponseError('Batch segment fields do not match the declared schema')
         identifier = item['segment_id']
         if type(identifier) is not int or identifier not in expected or identifier in labels:
             raise InvalidResponseError('Batch response contains a duplicate, unknown or invalid segment ID')
         activity = {key: value for key, value in item.items() if key != 'segment_id'}
-        labels[identifier] = _clean_label(SimpleNamespace(text=json.dumps(activity)), model=model)
+        labels[identifier] = _clean_label(SimpleNamespace(text=json.dumps(activity)), model=model,
+                                          allowed_labels=canonical_allowed,
+                                          include_alternatives=include_alternatives)
     if set(labels) != expected:
         raise InvalidResponseError('Batch response is missing segment IDs')
     return labels, payload
@@ -143,16 +191,24 @@ def _video_info(path):
 
 
 def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quota=None,
-                           progress=None, stats=None, on_upload=None):
-    """Return {segment_id: suggested label}; a warm batch cache makes no API call.
+                           progress=None, stats=None, on_upload=None,
+                           allowed_labels=None, process_context=None, temperature=None,
+                           include_alternatives=False):
+    """Return {segment_id: suggested label} (or {segment_id: {'label', 'alternatives'}} when include_alternatives=True).
 
     Run on a worker. A cold batch makes one generation request for all segments;
     only shared transient retries or a user-approved quota recovery may replay it.
     Oversized/unsupported media fail without splitting into per-segment requests.
     """
+    canonical_allowed = normalize_allowed_labels(allowed_labels)
+    effective_temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
     if get_provider('label') == 'twelvelabs':
         return _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota,
-                                      progress, stats, on_upload)
+                                      progress, stats, on_upload,
+                                      allowed_labels=canonical_allowed,
+                                      process_context=process_context,
+                                      temperature=effective_temp,
+                                      include_alternatives=include_alternatives)
     from google.genai import types
     notify = progress or (lambda message: None)
     report = stats if stats is not None else {}
@@ -160,11 +216,22 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     records = segment_boundaries(segments)
     path = Path(video_path)
     model = get_model('label')
-    config = _generation_config(model, types, records)
+    prompt = build_batch_prompt(
+        allowed_labels=canonical_allowed,
+        process_context=process_context,
+        include_alternatives=include_alternatives,
+    )
+    if canonical_allowed is None and temperature is None and not include_alternatives:
+        config = _generation_config(model, types, records)
+    else:
+        config = _generation_config(model, types, records, allowed_labels=canonical_allowed,
+                                    temperature=effective_temp, include_alternatives=include_alternatives)
     notify('Checking the batch suggestion cache...')
     identity = _video_identity(path)
     cache_input = dict(version=_VERSION, video=identity, boundaries=records,
-        model=model, prompt=_PROMPT, generation=config.model_dump(mode='json', exclude_none=True),
+        model=model, prompt=prompt, generation=config.model_dump(mode='json', exclude_none=True),
+        allowed_labels=list(canonical_allowed) if canonical_allowed else None,
+        process_context=process_context, include_alternatives=bool(include_alternatives),
         media=dict(mode='full_video_inline', sample_fps=_VIDEO_SAMPLE_FPS,
                    mime_type=_MIME_TYPES.get(path.suffix.lower())))
     key = hashlib.sha256(json.dumps(cache_input, sort_keys=True).encode()).hexdigest()
@@ -175,7 +242,9 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
         if entry['key'] == key and entry['complete'] is True:
             raw = json.dumps(entry['response'], sort_keys=True)
             if entry['sha256'] == hashlib.sha256(raw.encode()).hexdigest():
-                labels, _ = _validate_response(SimpleNamespace(text=raw), records, model)
+                labels, _ = _validate_response(SimpleNamespace(text=raw), records, model,
+                                               allowed_labels=canonical_allowed,
+                                               include_alternatives=include_alternatives)
                 report['cache_hit'] = True
                 notify('Batch suggestions loaded from cache; review before committing.')
                 return labels
@@ -192,13 +261,13 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     timeline = [dict(record, start_seconds=record['start_frame'] / fps,
                      end_seconds_exclusive=(record['end_frame'] + 1) / fps) for record in records]
     manifest = json.dumps(dict(fps=fps, frame_count=frame_count, segments=timeline))
-    if len((_PROMPT + manifest).encode()) > _MAX_TEXT_BYTES:
+    if len((prompt + manifest).encode()) > _MAX_TEXT_BYTES:
         raise ValueError('Too many segment boundaries for one safe inline request')
     notify(f'Preparing one request for all {len(records)} segments...')
     media = path.read_bytes()
     if len(media) != identity['size'] or hashlib.sha256(media).hexdigest() != identity['sha256']:
         raise ValueError('Video changed while preparing Suggest All; retry explicitly')
-    parts = [types.Part(text=_PROMPT), types.Part(text=manifest),
+    parts = [types.Part(text=prompt), types.Part(text=manifest),
              types.Part(inline_data=types.Blob(data=media, mime_type=mime_type),
                         video_metadata=types.VideoMetadata(fps=_VIDEO_SAMPLE_FPS))]
     credential = resolve_credential()
@@ -209,7 +278,9 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
                 contents=types.Content(parts=parts), config=config), progress=notify, stats=report)
     except Exception as error:
         raise RuntimeError('Suggest All failed: ' + redact_text(error, 300)) from None
-    labels, payload = _validate_response(response, records, model)
+    labels, payload = _validate_response(response, records, model,
+                                         allowed_labels=canonical_allowed,
+                                         include_alternatives=include_alternatives)
     temporary = None
     try:
         directory.mkdir(parents=True, exist_ok=True)
@@ -231,20 +302,34 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     return labels
 
 
-def _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota, progress, stats, on_upload):
+def _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota, progress, stats, on_upload,
+                           *, allowed_labels=None, process_context=None, temperature=_DEFAULT_TEMPERATURE,
+                           include_alternatives=False):
     from twelvelabs_provider import video_metadata, timeline, generation_settings
     records = segment_boundaries(segments)
     metadata = video_metadata(video_path)
     manifest = dict(video=metadata, segments=timeline(records, metadata))
-    prompt = _PROMPT + '\n' + json.dumps(manifest)
+    base_prompt = build_batch_prompt(
+        allowed_labels=allowed_labels,
+        process_context=process_context,
+        include_alternatives=include_alternatives,
+    )
+    prompt = base_prompt + '\n' + json.dumps(manifest)
     report = stats if stats is not None else {}
     report.update(api_calls=0, cache_hit=False)
     root = Path(cache_dir) / 'twelvelabs' if cache_dir is not None else None
     adapter = create_adapter('label', cache_dir=root, on_daily_quota=on_daily_quota,
                              on_upload=on_upload, progress=progress, stats=report)
+    per_segment_tokens = 320 if include_alternatives else 256
+    schema = _schema(records, allowed_labels=allowed_labels, include_alternatives=include_alternatives)
     try:
-        return adapter.cached_analysis('batch', video_path, prompt, _schema(records),
-            generation_settings(min(65536, max(2048, 256 * len(records) + 1024))),
-            lambda response: _validate_response(response, records, adapter.model)[0], inputs=records)
+        return adapter.cached_analysis('batch', video_path, prompt, schema,
+            generation_settings(min(65536, max(2048, per_segment_tokens * len(records) + 1024)),
+                                temperature=temperature),
+            lambda response: _validate_response(response, records, adapter.model,
+                                                allowed_labels=allowed_labels,
+                                                include_alternatives=include_alternatives)[0],
+            inputs=dict(records=records, allowed_labels=list(allowed_labels) if allowed_labels else None,
+                        process_context=process_context, include_alternatives=bool(include_alternatives)))
     finally:
         adapter.close()

@@ -29,7 +29,7 @@ def boundaries(count=20):
 def payload(records):
     return {'segments': [dict(segment_id=r['segment_id'], label=f"Move object {r['segment_id']}",
         evidence='The object moves inside this exact segment.', uncertainty='low',
-        target_visible=True, bow_action='not_applicable') for r in records]}
+        target_visible=True) for r in records]}
 
 
 def response(records):
@@ -148,9 +148,9 @@ class ResponseTests(BatchFixture):
                 self.validate(candidate)
 
     def test_invalid_labels_evidence_and_field_types_are_rejected(self):
-        for changes in (dict(label='word'), dict(label='one two three four five six seven'),
+        for changes in (dict(label=''), dict(label='one two three four five six seven eight nine ten eleven'),
                         dict(evidence=[]), dict(target_visible='true'), dict(uncertainty='maybe'),
-                        dict(bow_action='unknown'), dict(label='Expose synthetic-alpha'), dict(extra='field')):
+                        dict(label='Expose synthetic-alpha'), dict(extra='field')):
             candidate = payload(self.records)
             candidate['segments'][0].update(changes)
             with self.subTest(changes=changes), self.assertRaises(runtime.InvalidResponseError):

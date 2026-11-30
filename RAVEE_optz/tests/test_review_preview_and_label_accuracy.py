@@ -192,12 +192,13 @@ class SegmentScopeTests(unittest.TestCase):
 
     def test_prompt_distinguishes_actions_from_overall_tasks_without_domain_examples(self):
         prompt = labels._PROMPT
-        self.assertIn('specific observable action', prompt)
-        self.assertIn('not the overall task, process', prompt)
-        self.assertIn('narrowest verb + object', prompt)
+        self.assertIn('workflow/activity level', prompt)
+        self.assertIn('do not substitute the overall goal of the entire video', prompt)
+        self.assertIn('verb + object', prompt)
         self.assertIn('evidence', prompt.lower())
-        self.assertIn('Use exactly Unclear activity', prompt)
-        for reference in ('Wrap gift', 'Attach decoration', 'pine sprig', 'Trim ribbon', 'Segments 1'):
+        self.assertIn('Unclear activity', prompt)
+        for reference in ('Wrap gift', 'Attach decoration', 'pine sprig', 'Trim ribbon', 'Segments 1',
+                          'bow_action', 'tie_new', 'tighten_existing', 'adjust_existing'):
             self.assertNotIn(reference.lower(), prompt.lower())
 
     def test_short_target_bounds_context_but_does_not_change_aggregation_context(self):
@@ -245,7 +246,7 @@ class SegmentScopeTests(unittest.TestCase):
     def test_structural_parser_preserves_contract_without_claiming_semantic_verification(self):
         result = v3_fixtures.response(label='Rotate copper cylinder')
         fields = json.loads(result.text)
-        self.assertEqual(set(fields), {'label', 'evidence', 'uncertainty', 'target_visible', 'bow_action'})
+        self.assertEqual(set(fields), {'label', 'evidence', 'uncertainty', 'target_visible'})
         self.assertEqual(labels._clean_label(result), 'Rotate copper cylinder')
         self.assertEqual(labels._clean_label(v3_fixtures.response(uncertainty='high')), 'Unclear activity')
         # There is deliberately no domain keyword blacklist or made-up semantic

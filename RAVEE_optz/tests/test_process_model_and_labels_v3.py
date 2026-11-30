@@ -29,7 +29,7 @@ READ_EXISTING_XES = events.pm4py.read_xes
 
 def response(**updates):
     data = {'label': 'Fold wrapping paper', 'evidence': 'The fingers fold the visible paper edge in the target.',
-            'uncertainty': 'low', 'target_visible': True, 'bow_action': 'not_applicable'}
+            'uncertainty': 'low', 'target_visible': True}
     data.update(updates)
     return SimpleNamespace(text=json.dumps(data))
 
@@ -211,16 +211,15 @@ class ContextTests(unittest.TestCase):
 
 
 class LabelEvidenceTests(unittest.TestCase):
-    def test_new_bow_tightening_and_adjusting_have_distinct_consistent_names(self):
-        for action, expected in (('tie_new', 'Tie ribbon bow'),
-                                 ('tighten_existing', 'Tighten ribbon bow'),
-                                 ('adjust_existing', 'Adjust ribbon bow')):
-            with self.subTest(action=action):
-                self.assertEqual(suggester._clean_label(response(bow_action=action)), expected)
+    def test_open_vocab_accepts_one_to_ten_words_and_strips_trailing_punctuation(self):
+        self.assertEqual(suggester._clean_label(response(label='Chat.')), 'Chat')
+        self.assertEqual(
+            suggester._clean_label(response(label='Sitting down at desk and typing on laptop.')),
+            'Sitting down at desk and typing on laptop',
+        )
 
     def test_occlusion_high_uncertainty_and_missing_evidence_force_unclear(self):
-        for updates in ({'target_visible': False}, {'uncertainty': 'high'},
-                        {'evidence': ''}, {'bow_action': 'unclear'}):
+        for updates in ({'target_visible': False}, {'uncertainty': 'high'}, {'evidence': ''}):
             with self.subTest(updates=updates):
                 self.assertEqual(suggester._clean_label(response(**updates)), 'Unclear activity')
 
@@ -231,7 +230,7 @@ class LabelEvidenceTests(unittest.TestCase):
     def test_malformed_empty_and_unbounded_labels_are_errors(self):
         for result in (SimpleNamespace(text=''), SimpleNamespace(text='Fold paper'),
                        SimpleNamespace(text='[]'), response(target_visible='false'),
-                       response(label='one two three four five six seven')):
+                       response(label='one two three four five six seven eight nine ten eleven')):
             with self.subTest(result=result):
                 with self.assertRaises(RuntimeError):
                     suggester._clean_label(result)
@@ -261,9 +260,9 @@ class RequestTests(unittest.TestCase):
         request = self.client.models.generate_content.call_args.kwargs
         parts = request['contents'].parts
         texts = '\n'.join(part.text for part in parts if part.text)
-        self.assertIn('never assign an action that occurs only outside the target', texts)
+        self.assertIn('never bleed an action from outside the target boundaries', texts)
         self.assertIn('TARGET SEGMENT: source frames 90-149', texts)
-        self.assertIn('Before/after appearance alone does not prove', texts)
+        self.assertIn('Ground evidence strictly in directly visible actors', texts)
         self.assertEqual(sum(part.inline_data is not None for part in parts), 3)
         self.assertEqual(request['config'].response_mime_type, 'application/json')
         self.assertEqual(self.client_constructor.call_args.kwargs['http_options'].timeout, 60000)

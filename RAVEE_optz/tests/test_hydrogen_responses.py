@@ -19,7 +19,7 @@ OLD_MODEL = 'gemini-3.5-flash-lite'
 
 def payload(**updates):
     value = dict(label='Rotate copper cylinder', evidence='Fingers visibly rotate the cylinder in the target.',
-                 uncertainty='low', target_visible=True, bow_action='not_applicable')
+                 uncertainty='low', target_visible=True)
     value.update(updates)
     return value
 
@@ -67,8 +67,7 @@ class ResponseValidationTests(unittest.TestCase):
     def test_strict_boolean_and_enums_are_preserved(self):
         for value, expected in ((dict(target_visible='true'), 'JSON boolean'),
                                 (dict(target_visible=1), 'JSON boolean'),
-                                (dict(uncertainty='certain'), 'uncertainty'),
-                                (dict(bow_action='none'), 'bow_action')):
+                                (dict(uncertainty='certain'), 'uncertainty')):
             with self.subTest(value=value):
                 self.reject(sdk_response(payload(**value)), expected)
 
@@ -106,15 +105,12 @@ class ResponseValidationTests(unittest.TestCase):
 
     def test_json_root_and_label_constraints_not_weakened(self):
         self.reject(sdk_response(text='[]'), 'JSON root must be an object')
-        for label in ('', 'Rotate', 'one two three four five six seven', '!!! ???', 'A' * 101 + ' part'):
+        for label in ('', 'one two three four five six seven eight nine ten eleven', '!!! ???', 'A' * 101 + ' part'):
             with self.subTest(label=label):
-                self.reject(sdk_response(payload(label=label)), 'label must be 2-to-6 words')
-        # Compatibility metadata must not hide an invalid label before validation.
-        self.reject(sdk_response(payload(label='', bow_action='tie_new')), 'label must be 2-to-6 words')
+                self.reject(sdk_response(payload(label=label)), 'label must be 1-to-10 words')
 
     def test_valid_insufficient_evidence_remains_unclear_without_inventing_evidence(self):
-        for updates in (dict(uncertainty='high'), dict(target_visible=False), dict(evidence=''),
-                        dict(bow_action='unclear')):
+        for updates in (dict(uncertainty='high'), dict(target_visible=False), dict(evidence='')):
             self.assertEqual(labels._clean_label(sdk_response(payload(**updates)), model=HYDROGEN), 'Unclear activity')
 
     def test_sdk_parsed_field_does_not_rescue_malformed_or_missing_raw_json(self):
@@ -128,8 +124,9 @@ class ResponseValidationTests(unittest.TestCase):
     def test_legacy_text_response_without_candidate_metadata_still_works(self):
         response = SimpleNamespace(text=json.dumps(payload()))
         self.assertEqual(labels._clean_label(response, model=OLD_MODEL), 'Rotate copper cylinder')
-        self.assertEqual(labels._clean_label(sdk_response(payload(bow_action='tighten_existing')), model=OLD_MODEL),
-                         'Tighten ribbon bow')
+        # Optional legacy bow_action key is safely ignored without forcing ribbon-bow labels.
+        self.assertEqual(labels._clean_label(sdk_response(payload(bow_action='not_applicable')), model=OLD_MODEL),
+                         'Rotate copper cylinder')
 
 
 class RequestCompatibilityTests(unittest.TestCase):
