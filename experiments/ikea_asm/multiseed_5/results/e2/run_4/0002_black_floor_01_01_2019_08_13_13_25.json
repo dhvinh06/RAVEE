@@ -1,0 +1,40 @@
+{
+  "status": "done",
+  "system": "e2",
+  "run_idx": 4,
+  "seed": 4,
+  "source": "recomputed_from_saved_trajectory",
+  "scan_name": "0002_black_floor_01_01_2019_08_13_13_25",
+  "requested_clusters": 6,
+  "actual_clusters": 6,
+  "num_seconds": 116,
+  "fv_wall_s": 34.4928,
+  "finch_wall_s": 0.1144,
+  "prediction_seconds_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\multiseed_5\\predictions\\e2\\run_4\\0002_black_floor_01_01_2019_08_13_13_25_prediction_seconds.csv",
+  "evaluation": {
+    "num_seconds": 116,
+    "raw_ri": 0.5971514242878561,
+    "raw_ari": 0.04391925521437531,
+    "oracle_ri": 0.5070464767616192,
+    "oracle_ari": 0.16486579299128779,
+    "oracle_accuracy": 0.646551724137931,
+    "oracle_correct_seconds": 75,
+    "weighted_precision": 0.5286240374958152,
+    "weighted_recall": 0.646551724137931,
+    "scan_name": "0002_black_floor_01_01_2019_08_13_13_25",
+    "unassigned_seconds": 0,
+    "unassigned_second_indices": [],
+    "unique_raw_clusters_assigned": 6,
+    "unique_true_labels": 6,
+    "oracle_cluster_to_label": {
+      "0": "spin leg",
+      "1": "spin leg",
+      "2": "spin leg",
+      "3": "spin leg",
+      "4": "attach shelf to table",
+      "5": "attach shelf to table"
+    },
+    "aligned_csv_path": null
+  },
+  "completed_at": "2026-11-30T00:04:37+07:00"
+}

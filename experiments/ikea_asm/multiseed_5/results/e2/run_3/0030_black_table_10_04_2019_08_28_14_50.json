@@ -1,0 +1,41 @@
+{
+  "status": "done",
+  "system": "e2",
+  "run_idx": 3,
+  "seed": 3,
+  "source": "recomputed_from_saved_trajectory",
+  "scan_name": "0030_black_table_10_04_2019_08_28_14_50",
+  "requested_clusters": 7,
+  "actual_clusters": 7,
+  "num_seconds": 74,
+  "fv_wall_s": 22.4024,
+  "finch_wall_s": 0.0571,
+  "prediction_seconds_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\multiseed_5\\predictions\\e2\\run_3\\0030_black_table_10_04_2019_08_28_14_50_prediction_seconds.csv",
+  "evaluation": {
+    "num_seconds": 74,
+    "raw_ri": 0.7841540170307294,
+    "raw_ari": 0.2751916986068451,
+    "oracle_ri": 0.8059977786005184,
+    "oracle_ari": 0.3878991800159153,
+    "oracle_accuracy": 0.6216216216216216,
+    "oracle_correct_seconds": 46,
+    "weighted_precision": 0.6052177177177177,
+    "weighted_recall": 0.6216216216216216,
+    "scan_name": "0030_black_table_10_04_2019_08_28_14_50",
+    "unassigned_seconds": 0,
+    "unassigned_second_indices": [],
+    "unique_raw_clusters_assigned": 7,
+    "unique_true_labels": 7,
+    "oracle_cluster_to_label": {
+      "0": "NA",
+      "1": "align leg screw with table thread",
+      "2": "attach shelf to table",
+      "3": "other",
+      "4": "spin leg",
+      "5": "spin leg",
+      "6": "spin leg"
+    },
+    "aligned_csv_path": null
+  },
+  "completed_at": "2026-11-30T00:00:46+07:00"
+}

@@ -1,0 +1,66 @@
+{
+  "status": "done",
+  "system": "m0",
+  "scan_name": "0002_black_floor_01_01_2019_08_13_13_25",
+  "requested_clusters": 6,
+  "video_timing": {
+    "input_fps": 15.0,
+    "input_frames": 1739,
+    "reduced_fps": 15.0,
+    "reduced_frames": 1739,
+    "reduced_resolution": [
+      640,
+      480
+    ]
+  },
+  "fv_rows": 1738,
+  "num_trajectories": 90948,
+  "zero_fallback_frames": 0,
+  "num_seconds": 116,
+  "unassigned_seconds": 0,
+  "unassigned_second_indices": [],
+  "stage_wall_s": {
+    "Preprocessing": 9.289808300000004,
+    "IDT (Docker)": 437.4380544000014,
+    "Fisher Vector": 70.38732850000088,
+    "TW-FINCH": 0.12898689999929047
+  },
+  "total_wall_s": 517.2441781000016,
+  "docker_peak_ram_bytes": 1342652416,
+  "fv_peak_ram_bytes": 865693696,
+  "vram_peak_mib": null,
+  "gpu_peak_celsius": null,
+  "hashes": {
+    "video_15fps": "da0a18ea656fcae3eea7cc98d1b316d8193ee8645f3fba8705699cd9a75105f7",
+    "preprocessed": "08ce64055d0950d99fd7b986b5bed14d4c6651eb74580466c9dfb19f358dcd1c",
+    "trajectory": "bdca1e6fe33d23a8b42b738557da51e82b3f5cc5b910a54b62dd36c9a38793f2",
+    "frame_fv": "04ee294871e55b414a4fd3922457526e0f50dc2013fee5f5d2bd3a066689f6e8"
+  },
+  "artifacts_dir": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\artifacts\\m0\\0002_black_floor_01_01_2019_08_13_13_25",
+  "evaluation": {
+    "num_seconds": 116,
+    "raw_ri": 0.6628185907046477,
+    "raw_ari": 0.1840023038148175,
+    "oracle_ri": 0.7653673163418291,
+    "oracle_ari": 0.5492836543838038,
+    "oracle_accuracy": 0.7413793103448276,
+    "oracle_correct_seconds": 86,
+    "weighted_precision": 0.5521551724137932,
+    "weighted_recall": 0.7413793103448276,
+    "scan_name": "0002_black_floor_01_01_2019_08_13_13_25",
+    "unassigned_seconds": 0,
+    "unassigned_second_indices": [],
+    "unique_raw_clusters_assigned": 6,
+    "unique_true_labels": 6,
+    "oracle_cluster_to_label": {
+      "0": "spin leg",
+      "1": "spin leg",
+      "2": "spin leg",
+      "3": "spin leg",
+      "4": "attach shelf to table",
+      "5": "attach shelf to table"
+    },
+    "aligned_csv_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\artifacts\\m0\\0002_black_floor_01_01_2019_08_13_13_25\\aligned_seconds.csv"
+  },
+  "completed_at": "2026-11-29T19:52:22+07:00"
+}

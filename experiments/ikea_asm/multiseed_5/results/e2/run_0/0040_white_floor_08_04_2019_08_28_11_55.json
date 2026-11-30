@@ -1,0 +1,43 @@
+{
+  "status": "done",
+  "system": "e2",
+  "run_idx": 0,
+  "seed": 0,
+  "source": "reused_bai1_run0",
+  "scan_name": "0040_white_floor_08_04_2019_08_28_11_55",
+  "requested_clusters": 10,
+  "num_seconds": 158,
+  "fv_wall_s": 32.9996100999997,
+  "finch_wall_s": 0.1974495000031311,
+  "prediction_seconds_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\multiseed_5\\predictions\\e2\\run_0\\0040_white_floor_08_04_2019_08_28_11_55_prediction_seconds.csv",
+  "evaluation": {
+    "num_seconds": 158,
+    "raw_ri": 0.7295009271950335,
+    "raw_ari": 0.09656433802500962,
+    "oracle_ri": 0.750141094896396,
+    "oracle_ari": 0.3615348791139621,
+    "oracle_accuracy": 0.5379746835443038,
+    "oracle_correct_seconds": 85,
+    "weighted_precision": 0.6255987838173244,
+    "weighted_recall": 0.5379746835443038,
+    "scan_name": "0040_white_floor_08_04_2019_08_28_11_55",
+    "unassigned_seconds": 0,
+    "unassigned_second_indices": [],
+    "unique_raw_clusters_assigned": 10,
+    "unique_true_labels": 10,
+    "oracle_cluster_to_label": {
+      "0": "NA",
+      "1": "align leg screw with table thread",
+      "2": "spin leg",
+      "3": "spin leg",
+      "4": "spin leg",
+      "5": "align leg screw with table thread",
+      "6": "flip table",
+      "7": "pick up leg",
+      "8": "spin leg",
+      "9": "attach shelf to table"
+    },
+    "aligned_csv_path": null
+  },
+  "imported_at": "2026-11-29T23:25:55+07:00"
+}

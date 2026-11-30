@@ -1,0 +1,110 @@
+{
+  "m0": {
+    "system": "m0",
+    "num_videos_evaluated": 1,
+    "combined": {
+      "num_seconds": 94,
+      "raw_ri": 0.6113017616106154,
+      "raw_ari": 0.07696337635965064,
+      "oracle_ri": 0.7089910775566232,
+      "oracle_ari": 0.4593851828746073,
+      "oracle_accuracy": 0.6914893617021277,
+      "oracle_correct_seconds": 65,
+      "weighted_precision": 0.49391891891891887,
+      "weighted_recall": 0.6914893617021277,
+      "num_videos": 1,
+      "unassigned_seconds": 0
+    },
+    "macro_mean": {
+      "raw_ri": 0.6113017616106154,
+      "raw_ari": 0.07696337635965064,
+      "oracle_ri": 0.7089910775566232,
+      "oracle_ari": 0.4593851828746073,
+      "oracle_accuracy": 0.6914893617021277,
+      "weighted_precision": 0.49391891891891887,
+      "weighted_recall": 0.6914893617021277
+    },
+    "per_video": {
+      "0007_black_table_02_01_2019_08_16_13_21": {
+        "num_seconds": 94,
+        "raw_ri": 0.6113017616106154,
+        "raw_ari": 0.07696337635965064,
+        "oracle_ri": 0.7089910775566232,
+        "oracle_ari": 0.4593851828746073,
+        "oracle_accuracy": 0.6914893617021277,
+        "oracle_correct_seconds": 65,
+        "weighted_precision": 0.49391891891891887,
+        "weighted_recall": 0.6914893617021277,
+        "scan_name": "0007_black_table_02_01_2019_08_16_13_21",
+        "unassigned_seconds": 0,
+        "unassigned_second_indices": [],
+        "unique_raw_clusters_assigned": 7,
+        "unique_true_labels": 7,
+        "oracle_cluster_to_label": {
+          "0": "spin leg",
+          "1": "spin leg",
+          "2": "spin leg",
+          "3": "spin leg",
+          "4": "spin leg",
+          "5": "spin leg",
+          "6": "attach shelf to table"
+        },
+        "aligned_csv_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\artifacts\\m0\\0007_black_table_02_01_2019_08_16_13_21\\aligned_seconds.csv"
+      }
+    }
+  },
+  "e2": {
+    "system": "e2",
+    "num_videos_evaluated": 1,
+    "combined": {
+      "num_seconds": 94,
+      "raw_ri": 0.5655456417295813,
+      "raw_ari": 0.0044910185026939995,
+      "oracle_ri": 0.5481583161747884,
+      "oracle_ari": 0.21704881760447398,
+      "oracle_accuracy": 0.6808510638297872,
+      "oracle_correct_seconds": 64,
+      "weighted_precision": 0.4775969962453066,
+      "weighted_recall": 0.6808510638297872,
+      "num_videos": 1,
+      "unassigned_seconds": 0
+    },
+    "macro_mean": {
+      "raw_ri": 0.5655456417295813,
+      "raw_ari": 0.0044910185026939995,
+      "oracle_ri": 0.5481583161747884,
+      "oracle_ari": 0.21704881760447398,
+      "oracle_accuracy": 0.6808510638297872,
+      "weighted_precision": 0.4775969962453066,
+      "weighted_recall": 0.6808510638297872
+    },
+    "per_video": {
+      "0007_black_table_02_01_2019_08_16_13_21": {
+        "num_seconds": 94,
+        "raw_ri": 0.5655456417295813,
+        "raw_ari": 0.0044910185026939995,
+        "oracle_ri": 0.5481583161747884,
+        "oracle_ari": 0.21704881760447398,
+        "oracle_accuracy": 0.6808510638297872,
+        "oracle_correct_seconds": 64,
+        "weighted_precision": 0.4775969962453066,
+        "weighted_recall": 0.6808510638297872,
+        "scan_name": "0007_black_table_02_01_2019_08_16_13_21",
+        "unassigned_seconds": 0,
+        "unassigned_second_indices": [],
+        "unique_raw_clusters_assigned": 7,
+        "unique_true_labels": 7,
+        "oracle_cluster_to_label": {
+          "0": "spin leg",
+          "1": "spin leg",
+          "2": "spin leg",
+          "3": "spin leg",
+          "4": "spin leg",
+          "5": "spin leg",
+          "6": "attach shelf to table"
+        },
+        "aligned_csv_path": "D:\\Project 2026 java\\RAVEE\\experiments\\ikea_asm\\artifacts\\e2\\0007_black_table_02_01_2019_08_16_13_21\\aligned_seconds.csv"
+      }
+    }
+  }
+}

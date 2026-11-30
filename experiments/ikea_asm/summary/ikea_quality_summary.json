@@ -1,0 +1,347 @@
+{
+  "dataset": "IKEA_ASM_Lack_TV_Bench_dev3_20videos",
+  "num_videos": 20,
+  "total_seconds": 2440,
+  "paper_table_4c_reference": {
+    "oracle_ri": 0.8777,
+    "oracle_ari": 0.7193,
+    "oracle_accuracy": 0.7722,
+    "weighted_precision": 0.7537,
+    "weighted_recall": 0.7722
+  },
+  "performance_summary": [
+    {
+      "stage": "Preprocessing",
+      "m0_sum_s": 223.7909,
+      "e2_sum_s": 207.7505,
+      "aggregate_speedup": 1.0772,
+      "per_video_speedup_mean": 1.0833,
+      "per_video_speedup_sd": 0.1212,
+      "per_video_speedup_min": 0.9714,
+      "per_video_speedup_max": 1.4777,
+      "m0_mean_s": 11.1895,
+      "e2_mean_s": 10.3875
+    },
+    {
+      "stage": "IDT (Docker)",
+      "m0_sum_s": 10546.6154,
+      "e2_sum_s": 3080.5148,
+      "aggregate_speedup": 3.4237,
+      "per_video_speedup_mean": 3.4503,
+      "per_video_speedup_sd": 0.3647,
+      "per_video_speedup_min": 2.9211,
+      "per_video_speedup_max": 4.0706,
+      "m0_mean_s": 527.3308,
+      "e2_mean_s": 154.0257
+    },
+    {
+      "stage": "Fisher Vector",
+      "m0_sum_s": 1278.8728,
+      "e2_sum_s": 554.7778,
+      "aggregate_speedup": 2.3052,
+      "per_video_speedup_mean": 2.4113,
+      "per_video_speedup_sd": 0.5575,
+      "per_video_speedup_min": 1.8044,
+      "per_video_speedup_max": 4.2693,
+      "m0_mean_s": 63.9436,
+      "e2_mean_s": 27.7389
+    },
+    {
+      "stage": "TW-FINCH",
+      "m0_sum_s": 3.141,
+      "e2_sum_s": 2.6006,
+      "aggregate_speedup": 1.2078,
+      "per_video_speedup_mean": 1.2569,
+      "per_video_speedup_sd": 0.7132,
+      "per_video_speedup_min": 0.7053,
+      "per_video_speedup_max": 4.1649,
+      "m0_mean_s": 0.1571,
+      "e2_mean_s": 0.13
+    },
+    {
+      "stage": "Total",
+      "m0_sum_s": 12052.4202,
+      "e2_sum_s": 3845.6437,
+      "aggregate_speedup": 3.134,
+      "per_video_speedup_mean": 3.1391,
+      "per_video_speedup_sd": 0.2758,
+      "per_video_speedup_min": 2.7887,
+      "per_video_speedup_max": 3.7348,
+      "m0_mean_s": 602.621,
+      "e2_mean_s": 192.2822
+    }
+  ],
+  "resources": {
+    "m0_max_docker_peak_ram_gib": 1.9885,
+    "e2_max_docker_peak_ram_gib": 3.4467,
+    "m0_max_fv_peak_ram_gib": 1.2032,
+    "e2_max_fv_peak_ram_gib": 0.553,
+    "e2_max_vram_peak_mib": 2122,
+    "e2_max_vram_peak_pct": 51.81,
+    "e2_max_gpu_peak_celsius": 56,
+    "disk_free_d_gb": 33.71,
+    "disk_free_c_gb": 41.07
+  },
+  "diagnostics": {
+    "total_seconds": 2440,
+    "m0_unassigned_seconds": 0,
+    "e2_unassigned_seconds": 0,
+    "m0_total_trajectories": 1384794,
+    "e2_total_trajectories": 1346576,
+    "m0_mean_trajectories": 69239.7,
+    "e2_mean_trajectories": 67328.8,
+    "trajectory_delta_pct": -2.76,
+    "m0_zero_fallback_videos": 15,
+    "m0_zero_fallback_total_frames": 1562,
+    "e2_zero_fallback_videos": 16,
+    "e2_zero_fallback_total_frames": 3908,
+    "total_fv_frames_m0": 36443,
+    "total_fv_frames_e2": 36443
+  },
+  "quality": {
+    "m0": {
+      "combined_pooled": {
+        "num_seconds": 2440,
+        "raw_ri": 0.6848382500218445,
+        "raw_ari": 0.012177292018496265,
+        "oracle_ri": 0.7624816002258383,
+        "oracle_ari": 0.49989731187440306,
+        "oracle_accuracy": 0.6786885245901639,
+        "oracle_correct_seconds": 1656,
+        "weighted_precision": 0.6402011190865217,
+        "weighted_recall": 0.6786885245901639,
+        "num_videos": 20,
+        "unassigned_seconds": 0
+      },
+      "per_video_mean": {
+        "raw_ri": 0.6647050105672989,
+        "raw_ari": 0.16073205866693335,
+        "oracle_ri": 0.7273710593029483,
+        "oracle_ari": 0.448874912469979,
+        "oracle_accuracy": 0.675991599439082,
+        "weighted_precision": 0.5927662201148172,
+        "weighted_recall": 0.675991599439082
+      },
+      "per_video_sd": {
+        "raw_ri": 0.07415576188254022,
+        "raw_ari": 0.13383505381020674,
+        "oracle_ri": 0.09335023738601016,
+        "oracle_ari": 0.15479119628302856,
+        "oracle_accuracy": 0.06906327158520999,
+        "weighted_precision": 0.08533514000348494,
+        "weighted_recall": 0.06906327158520999
+      },
+      "seconds_weighted_mean": {
+        "raw_ri": 0.6674722187145562,
+        "raw_ari": 0.1672502786966945,
+        "oracle_ri": 0.7276515571224365,
+        "oracle_ari": 0.45440361461945766,
+        "oracle_accuracy": 0.6786885245901639,
+        "weighted_precision": 0.5931318467311956,
+        "weighted_recall": 0.6786885245901639
+      },
+      "per_class": {
+        "spin leg": {
+          "support_seconds": 1278,
+          "precision": 0.7742355237475602,
+          "recall": 0.9311424100156495,
+          "f1": 0.8454706927175843
+        },
+        "NA": {
+          "support_seconds": 354,
+          "precision": 0.49280575539568344,
+          "recall": 0.3870056497175141,
+          "f1": 0.43354430379746833
+        },
+        "attach shelf to table": {
+          "support_seconds": 258,
+          "precision": 0.6336336336336337,
+          "recall": 0.8178294573643411,
+          "f1": 0.7140439932318104
+        },
+        "pick up leg": {
+          "support_seconds": 123,
+          "precision": 0.30927835051546393,
+          "recall": 0.24390243902439024,
+          "f1": 0.2727272727272727
+        },
+        "flip table": {
+          "support_seconds": 118,
+          "precision": 0.29464285714285715,
+          "recall": 0.2796610169491525,
+          "f1": 0.28695652173913044
+        },
+        "align leg screw with table thread": {
+          "support_seconds": 113,
+          "precision": 0.7142857142857143,
+          "recall": 0.08849557522123894,
+          "f1": 0.15748031496062992
+        },
+        "tighten leg": {
+          "support_seconds": 77,
+          "precision": 0.7142857142857143,
+          "recall": 0.38961038961038963,
+          "f1": 0.5042016806722689
+        },
+        "pick up shelf": {
+          "support_seconds": 61,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rotate table": {
+          "support_seconds": 25,
+          "precision": 0.5454545454545454,
+          "recall": 0.24,
+          "f1": 0.3333333333333333
+        },
+        "flip table top": {
+          "support_seconds": 17,
+          "precision": 0.45454545454545453,
+          "recall": 0.29411764705882354,
+          "f1": 0.35714285714285715
+        },
+        "lay down table top": {
+          "support_seconds": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "support_seconds": 6,
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727273
+        },
+        "pick up table top": {
+          "support_seconds": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "e2": {
+      "combined_pooled": {
+        "num_seconds": 2440,
+        "raw_ri": 0.6853534436983714,
+        "raw_ari": 0.014487304751517806,
+        "oracle_ri": 0.7577887336250412,
+        "oracle_ari": 0.49410604758477833,
+        "oracle_accuracy": 0.6758196721311476,
+        "oracle_correct_seconds": 1649,
+        "weighted_precision": 0.6206135632028104,
+        "weighted_recall": 0.6758196721311476,
+        "num_videos": 20,
+        "unassigned_seconds": 0
+      },
+      "per_video_mean": {
+        "raw_ri": 0.6805120218823324,
+        "raw_ari": 0.2053238329523647,
+        "oracle_ri": 0.7210139119102474,
+        "oracle_ari": 0.44259238931570144,
+        "oracle_accuracy": 0.6755446605982935,
+        "weighted_precision": 0.5814023383533514,
+        "weighted_recall": 0.6755446605982935
+      },
+      "per_video_sd": {
+        "raw_ri": 0.0688814167389786,
+        "raw_ari": 0.14574471249062648,
+        "oracle_ri": 0.09532005423202623,
+        "oracle_ari": 0.1445068148300803,
+        "oracle_accuracy": 0.06047901302708919,
+        "weighted_precision": 0.08337236966643038,
+        "weighted_recall": 0.06047901302708919
+      },
+      "seconds_weighted_mean": {
+        "raw_ri": 0.6804660442444475,
+        "raw_ari": 0.20358541662072827,
+        "oracle_ri": 0.7265919631045917,
+        "oracle_ari": 0.449497012343375,
+        "oracle_accuracy": 0.6758196721311476,
+        "weighted_precision": 0.5863203333288671,
+        "weighted_recall": 0.6758196721311476
+      },
+      "per_class": {
+        "spin leg": {
+          "support_seconds": 1278,
+          "precision": 0.7771280051981806,
+          "recall": 0.9358372456964006,
+          "f1": 0.8491302804401846
+        },
+        "NA": {
+          "support_seconds": 354,
+          "precision": 0.4742014742014742,
+          "recall": 0.5451977401129944,
+          "f1": 0.507227332457293
+        },
+        "attach shelf to table": {
+          "support_seconds": 258,
+          "precision": 0.6019736842105263,
+          "recall": 0.7093023255813954,
+          "f1": 0.6512455516014235
+        },
+        "pick up leg": {
+          "support_seconds": 123,
+          "precision": 0.4375,
+          "recall": 0.056910569105691054,
+          "f1": 0.10071942446043165
+        },
+        "flip table": {
+          "support_seconds": 118,
+          "precision": 0.35714285714285715,
+          "recall": 0.1694915254237288,
+          "f1": 0.22988505747126436
+        },
+        "align leg screw with table thread": {
+          "support_seconds": 113,
+          "precision": 0.42105263157894735,
+          "recall": 0.2831858407079646,
+          "f1": 0.3386243386243386
+        },
+        "tighten leg": {
+          "support_seconds": 77,
+          "precision": 0.4166666666666667,
+          "recall": 0.12987012987012986,
+          "f1": 0.19801980198019803
+        },
+        "pick up shelf": {
+          "support_seconds": 61,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rotate table": {
+          "support_seconds": 25,
+          "precision": 0.6666666666666666,
+          "recall": 0.16,
+          "f1": 0.25806451612903225
+        },
+        "flip table top": {
+          "support_seconds": 17,
+          "precision": 0.3333333333333333,
+          "recall": 0.23529411764705882,
+          "f1": 0.27586206896551724
+        },
+        "lay down table top": {
+          "support_seconds": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "support_seconds": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pick up table top": {
+          "support_seconds": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    }
+  }
+}
