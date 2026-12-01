@@ -261,7 +261,7 @@ class TransitionTests(unittest.TestCase):
                 release.set()
                 old.until(lambda: old.find('Button', 'Use batch suggestion').options['state'] == 'normal')
             stale.extend(callback for _, callback in old.timers.values())
-            entry = old.find('Entry')
+            entry = old.find('Combobox')
             entry.value = 'Human first action'
             old.click('Commit & Next')
             entry.value = 'Human final action'

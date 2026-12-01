@@ -528,6 +528,7 @@ def suggest_activity(
     sample_count: int = 6,
     *, on_daily_quota=None, on_upload=None, cache_dir=None, progress=None,
     allowed_labels=None, process_context=None, temperature=None, include_alternatives=False,
+    force_refresh: bool = False, refresh_suggestions: bool = False,
 ):
     """Return an unverified suggested activity label for [start_frame,end_frame].
 
@@ -537,11 +538,13 @@ def suggest_activity(
     """
     canonical_allowed = normalize_allowed_labels(allowed_labels)
     effective_temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
+    bypass_cache = bool(force_refresh or refresh_suggestions)
     if get_provider('label') == 'twelvelabs':
         return _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
                                on_daily_quota, on_upload, cache_dir, progress,
                                allowed_labels=canonical_allowed, process_context=process_context,
-                               temperature=effective_temp, include_alternatives=include_alternatives)
+                               temperature=effective_temp, include_alternatives=include_alternatives,
+                               force_refresh=bypass_cache)
     credential = resolve_credential()
 
     start_frame, end_frame = int(start_frame), int(end_frame)
@@ -626,7 +629,7 @@ def suggest_activity(
 def _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
                      on_daily_quota, on_upload, cache_dir, progress,
                      *, allowed_labels=None, process_context=None, temperature=_DEFAULT_TEMPERATURE,
-                     include_alternatives=False):
+                     include_alternatives=False, force_refresh=False):
     from batch_label_suggester import segment_boundaries
     from twelvelabs_provider import video_metadata, timeline, generation_settings
     records = segment_boundaries([dict(start_frame=int(start_frame), end_frame=int(end_frame))])
@@ -664,6 +667,7 @@ def _suggest_pegasus(video_path, start_frame, end_frame, sample_count,
             lambda response: _clean_label(response, model=adapter.model, allowed_labels=allowed_labels,
                                           include_alternatives=include_alternatives),
             window=window, inputs=dict(target=target, allowed_labels=list(allowed_labels) if allowed_labels else None,
-                                       process_context=process_context, include_alternatives=include_alternatives))
+                                       process_context=process_context, include_alternatives=include_alternatives),
+            force_refresh=force_refresh)
     finally:
         adapter.close()

@@ -544,14 +544,18 @@ class ReviewWorkflowTests(ConfiguredTest):
             with self.subTest(action=action):
                 runtime._SESSION_CREDENTIAL_NAME = None
                 desktop, raw_a, raw_b = Desktop(), Mock(), Mock()
-                raw_a.models.generate_content.side_effect = [label_fixtures.response(label='Position housing'),
-                    Failure(429, 'RequestsPerDay'), label_fixtures.response(label='Inspect housing')]
-                raw_b.models.generate_content.return_value = label_fixtures.response(label='Inspect housing')
+                raw_a.models.generate_content.side_effect = [
+                    label_fixtures.response(label='Position housing', alternatives=[]),
+                    Failure(429, 'RequestsPerDay'),
+                    label_fixtures.response(label='Inspect housing', alternatives=[]),
+                ]
+                raw_b.models.generate_content.return_value = label_fixtures.response(
+                    label='Inspect housing', alternatives=[])
                 def factory(**kw):
                     self.assertNotEqual(current_thread().name, 'MainThread')
                     return owner(raw_b if kw['api_key'] == self.b.key else raw_a)
                 def exercise():
-                    entry, tree = desktop.find('Entry'), desktop.find('Treeview')
+                    entry, tree = desktop.find('Combobox'), desktop.find('Treeview')
                     ai = desktop.find('Button', 'Suggest label')
                     desktop.click('Suggest label')
                     desktop.until(lambda: any(w.options.get('text') == 'Use suggestion' for w in desktop.widgets))

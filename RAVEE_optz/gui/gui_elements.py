@@ -39,6 +39,35 @@ def uncommitted_segments(labels, drafts, count):
             or labels.get(i + 1) != drafts.get(i, labels.get(i + 1, ''))]
 
 
+def _unpack_suggestion(value):
+    """Normalize a label suggestion (str or {'label', 'alternatives'}) to (top1, alternatives)."""
+    if isinstance(value, dict):
+        top1 = str(value.get("label", "")).strip()
+        raw_alts = value.get("alternatives") or []
+    elif isinstance(value, str):
+        top1 = value.strip()
+        raw_alts = []
+    else:
+        return "", []
+    seen = {top1.casefold()} if top1 else set()
+    alts = []
+    for item in raw_alts:
+        if not isinstance(item, str):
+            continue
+        cleaned = " ".join(item.split())
+        if cleaned and cleaned.casefold() not in seen:
+            seen.add(cleaned.casefold())
+            alts.append(cleaned)
+    return top1, alts[:2]
+
+
+def _dropdown_values(top1, alts):
+    """Build ordered Combobox dropdown values: [top1] + unique non-empty alternatives."""
+    if not top1:
+        return []
+    return [top1] + [alt for alt in alts if alt and alt != top1]
+
+
 def popupmsg(msg, title):
     """Show a simple modal information window."""
     root = new_window()
@@ -259,7 +288,7 @@ def label_video_clusters(video_path, segments):
     ttk.Label(side, text="Activity label", style="Section.TLabel").grid(row=3, column=0, sticky="w")
     use_batch_button = ttk.Button(side, text="Use batch suggestion", state="disabled")
     use_batch_button.grid(row=3, column=0, sticky="e", pady=(0, 4))
-    label_entry = ttk.Entry(side)
+    label_entry = ttk.Combobox(side, state="normal", values=[])
     label_entry.grid(row=4, column=0, sticky="new", pady=(5, 8))
 
     label_status = lifetime.variable(tk.StringVar, value="Not saved")
@@ -284,6 +313,10 @@ def label_video_clusters(video_path, segments):
     suggest_button.grid(row=0, column=0, sticky="ew", padx=(0, 4))
     suggest_all_button = ttk.Button(suggestion_controls, text="Suggest All")
     suggest_all_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
+    refresh_button = ttk.Button(suggestion_controls, text="Refresh label")
+    refresh_button.grid(row=1, column=0, sticky="ew", padx=(0, 4), pady=(6, 0))
+    refresh_all_button = ttk.Button(suggestion_controls, text="Refresh All")
+    refresh_all_button.grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(6, 0))
 
     ttk.Label(side, text="Segment overview", style="Section.TLabel").grid(row=8, column=0, sticky="w", pady=(0, 5))
     tree = ttk.Treeview(
@@ -328,16 +361,21 @@ def label_video_clusters(video_path, segments):
     current_frame = int(segments[0]["start_frame"])
     playing = False
     after_id = None
-    suggestions = {}  # segment index -> proposed text (not committed)
+    suggestions = {}  # segment index -> top-1 proposed text (not committed)
     batch_suggestions = {}  # Separate from individual V3; never written to LABEL.
+    suggestion_alternatives = {}  # segment index -> list[str] of alternative labels
+    batch_alternatives = {}  # segment index -> list[str] of batch alternative labels
+    auto_filled = {}  # segment index -> (source, text) for untouched AI auto-fills
     batch_pending = False
+    batch_refresh = False
     suggestion_queue = WorkerInbox()
     pending_suggestion = None
+    pending_refresh = False
     ai_scope = provider_status('label')
-    suggestion_scopes = {ai_scope: (suggestions, batch_suggestions)}
+    suggestion_scopes = {ai_scope: (suggestions, batch_suggestions, suggestion_alternatives, batch_alternatives)}
 
     def sync_ai_scope():
-        nonlocal ai_scope, suggestions, batch_suggestions
+        nonlocal ai_scope, suggestions, batch_suggestions, suggestion_alternatives, batch_alternatives
         # A pending worker finishes into its original proposal dictionaries.
         # Switching provider/model never clears drafts or committed labels.
         if lifetime.closed or pending_suggestion is not None or batch_pending:
@@ -345,8 +383,11 @@ def label_video_clusters(video_path, segments):
         selected = provider_status('label')
         if selected != ai_scope:
             ai_scope = selected
-            suggestions, batch_suggestions = suggestion_scopes.setdefault(ai_scope, ({}, {}))
+            suggestions, batch_suggestions, suggestion_alternatives, batch_alternatives = (
+                suggestion_scopes.setdefault(ai_scope, ({}, {}, {}, {}))
+            )
             update_progress_and_tree()
+            sync_combobox_for_current(auto_fill=False)
         ai_status.configure(text=ai_scope)
     preview_image = None
 
@@ -463,10 +504,45 @@ def label_video_clusters(video_path, segments):
     def save_current_draft():
         drafts[current_index] = label_entry.get().strip()
 
+    def sync_combobox_for_current(*, prefer=None, auto_fill=False, force_fill=False, previous_top1=None):
+        source = None
+        top1, alts = "", []
+        if prefer == "batch" and current_index in batch_suggestions:
+            source, top1, alts = "batch", batch_suggestions[current_index], batch_alternatives.get(current_index, [])
+        elif prefer == "individual" and current_index in suggestions:
+            source, top1, alts = "individual", suggestions[current_index], suggestion_alternatives.get(current_index, [])
+        elif current_index in suggestions:
+            source, top1, alts = "individual", suggestions[current_index], suggestion_alternatives.get(current_index, [])
+        elif current_index in batch_suggestions:
+            source, top1, alts = "batch", batch_suggestions[current_index], batch_alternatives.get(current_index, [])
+        values = _dropdown_values(top1, alts)
+        label_entry.configure(values=values)
+        if not top1 or not (auto_fill or force_fill):
+            return
+        current_text = label_entry.get().strip()
+        is_untouched_autofill = (
+            current_text != ""
+            and auto_filled.get(current_index) == (source, current_text)
+            and (previous_top1 is None or current_text == previous_top1)
+            and not label_is_saved(current_index)
+        )
+        if force_fill or not current_text or is_untouched_autofill:
+            label_entry.set(top1)
+            label_entry.icursor("end")
+            if force_fill:
+                auto_filled.pop(current_index, None)
+            else:
+                auto_filled[current_index] = (source, top1)
+            save_current_draft()
+            update_progress_and_tree()
+
     def update_suggestion_ui():
         sync_ai_scope()
         busy = pending_suggestion is not None or batch_pending
-        suggest_all_button.configure(state="disabled" if busy or recovery.disabled else "normal")
+        ai_disabled = busy or recovery.disabled
+        suggest_all_button.configure(state="disabled" if ai_disabled else "normal")
+        refresh_button.configure(state="disabled" if ai_disabled else "normal")
+        refresh_all_button.configure(state="disabled" if ai_disabled else "normal")
         use_batch_button.configure(state="normal" if current_index in batch_suggestions else "disabled")
         # Share the status area to leave room for the scrollable segment list.
         suggestion_status.configure(textvariable=batch_text if batch_pending or
@@ -478,8 +554,9 @@ def label_video_clusters(video_path, segments):
         elif pending_suggestion is not None:
             suggest_button.configure(text="Suggesting...", state="disabled")
             suggestion_text.set(
-                "Analyzing this segment..." if pending_suggestion == current_index
-                else "AI is analyzing another segment..."
+                ("Refreshing this segment..." if pending_refresh else "Analyzing this segment...")
+                if pending_suggestion == current_index
+                else ("AI is refreshing another segment..." if pending_refresh else "AI is analyzing another segment...")
             )
         elif current_index in suggestions:
             suggest_button.configure(text="Use suggestion", state="normal")
@@ -491,19 +568,16 @@ def label_video_clusters(video_path, segments):
             suggest_button.configure(text="Suggest label", state="normal")
             suggestion_text.set("Click Suggest label to generate a suggestion.")
 
-    def request_suggestion():
-        nonlocal pending_suggestion
+    def request_suggestion(force_refresh=False):
+        nonlocal pending_suggestion, pending_refresh
         if lifetime.closed or pending_suggestion is not None or batch_pending:
             return
         sync_ai_scope()
         index = current_index
-        if index in suggestions:
+        if not force_refresh and index in suggestions:
             # The user explicitly chooses to put the suggestion in the entry;
             # Commit & Next remains the only action that stores a LABEL.
-            label_entry.delete(0, "end")
-            label_entry.insert(0, suggestions[index])
-            save_current_draft()
-            update_progress_and_tree()
+            sync_combobox_for_current(prefer="individual", force_fill=True)
             label_entry.focus_set()
             suggestion_text.set("Suggestion inserted. Review and click Commit & Next.")
             suggestion_status.configure(textvariable=suggestion_text)
@@ -511,31 +585,39 @@ def label_video_clusters(video_path, segments):
         if recovery.disabled:
             return
 
+        save_current_draft()
         pending_suggestion = index
+        pending_refresh = bool(force_refresh)
         update_suggestion_ui()
         segment = segment_at(index)
 
         job = AIJob(suggest_activity,
                     (video_path, int(segment["start_frame"]), int(segment["end_frame"])),
-                    dict(on_daily_quota=recovery.handle_quota, on_upload=upload_consent.authorize),
+                    dict(on_daily_quota=recovery.handle_quota, on_upload=upload_consent.authorize,
+                         include_alternatives=True, force_refresh=bool(force_refresh)),
                     index, index)
         Thread(target=run_ai_job, args=(job, suggestion_queue), daemon=True).start()
 
-    def request_all_suggestions():
-        nonlocal batch_pending
+    def request_all_suggestions(force_refresh=False):
+        nonlocal batch_pending, batch_refresh
         if lifetime.closed or batch_pending or pending_suggestion is not None or recovery.disabled:
             return
         sync_ai_scope()
         save_current_draft()
         batch_pending = True
+        batch_refresh = bool(force_refresh)
         update_suggestion_ui()
-        batch_text.set(f"Preparing suggestions for all {len(segments)} segments...")
+        batch_text.set(
+            f"Refreshing suggestions for all {len(segments)} segments..."
+            if force_refresh else f"Preparing suggestions for all {len(segments)} segments..."
+        )
         # Freeze IDs/boundaries on the UI thread; workers never read widgets.
         boundaries = [dict(segment_id=i + 1, start_frame=int(segment['start_frame']),
                            end_frame=int(segment['end_frame'])) for i, segment in enumerate(segments)]
 
         job = AIJob(suggest_all_activities, (video_path, boundaries),
-                    dict(on_daily_quota=recovery.handle_quota, on_upload=upload_consent.authorize),
+                    dict(on_daily_quota=recovery.handle_quota, on_upload=upload_consent.authorize,
+                         include_alternatives=True, force_refresh=bool(force_refresh)),
                     'batch', 'batch', progress_tag='batch_progress')
         Thread(target=run_ai_job, args=(job, suggestion_queue), daemon=True).start()
 
@@ -544,16 +626,13 @@ def label_video_clusters(video_path, segments):
         update_suggestion_ui()
         if current_index not in batch_suggestions:
             return
-        label_entry.delete(0, 'end')
-        label_entry.insert(0, batch_suggestions[current_index])
-        save_current_draft()
-        update_progress_and_tree()
+        sync_combobox_for_current(prefer="batch", force_fill=True)
         label_entry.focus_set()
         batch_text.set('Batch suggestion inserted. Review and click Commit & Next.')
         suggestion_status.configure(textvariable=batch_text)
 
     def poll_suggestions():
-        nonlocal pending_suggestion, batch_pending
+        nonlocal pending_suggestion, pending_refresh, batch_pending, batch_refresh
         if lifetime.closed:
             return
         try:
@@ -564,27 +643,48 @@ def label_video_clusters(video_path, segments):
                     continue
                 if index == 'batch':
                     completed_scope = ai_scope
+                    was_refresh = batch_refresh
                     batch_pending = False
+                    batch_refresh = False
+                    prev_batch_top1 = batch_suggestions.get(current_index)
                     if label is not None:
-                        batch_suggestions.update({identifier - 1: value for identifier, value in label.items()})
+                        for identifier, value in label.items():
+                            top1, alts = _unpack_suggestion(value)
+                            if top1:
+                                batch_suggestions[identifier - 1] = top1
+                                batch_alternatives[identifier - 1] = alts
                         update_progress_and_tree()
                     update_suggestion_ui()
+                    if label is not None and completed_scope == ai_scope and current_index in batch_suggestions:
+                        sync_combobox_for_current(prefer="batch", auto_fill=True, previous_top1=prev_batch_top1)
                     suggestion_status.configure(textvariable=batch_text)
                     batch_text.set('Suggest All unavailable; your labels and drafts are preserved. ' + error
-                                   if error else f'{len(batch_suggestions)} batch suggestions ready. '
-                                   'Select a segment and use its batch suggestion when ready; nothing was committed.')
+                                   if error else (
+                                       f'{len(batch_suggestions)} refreshed batch suggestions ready. '
+                                       if was_refresh else f'{len(batch_suggestions)} batch suggestions ready. '
+                                   ) + 'Select a segment and use its batch suggestion when ready; nothing was committed.')
                     if completed_scope != ai_scope:
                         batch_text.set('Completed suggestions retained for ' + completed_scope +
                                        '. Request suggestions for the newly selected provider/model.')
                     continue
+                completed_scope = ai_scope
                 pending_suggestion = None
-                if label:
-                    suggestions[index] = label
+                pending_refresh = False
+                prev_top1 = suggestions.get(index)
+                top1, alts = _unpack_suggestion(label) if label else ("", [])
+                if top1:
+                    suggestions[index] = top1
+                    suggestion_alternatives[index] = alts
                 update_suggestion_ui()
-                if error and index == current_index:
-                    suggestion_text.set(
-                        "AI unavailable; manual labeling still works. " + error[:160]
-                    )
+                if index == current_index and completed_scope == ai_scope:
+                    if error:
+                        suggestion_status.configure(textvariable=suggestion_text)
+                        suggestion_text.set(
+                            "AI unavailable; manual labeling still works. " + error[:160]
+                        )
+                    elif top1:
+                        sync_combobox_for_current(prefer="individual", auto_fill=True, previous_top1=prev_top1)
+                        suggestion_status.configure(textvariable=suggestion_text)
         except Empty:
             pass
         lifetime.after(150, poll_suggestions)
@@ -612,6 +712,7 @@ def label_video_clusters(video_path, segments):
         show_segment_first_frame()
         update_progress_and_tree()
         update_suggestion_ui()
+        sync_combobox_for_current(auto_fill=True)
         label_entry.focus_set()
 
     def commit_and_next():
@@ -665,8 +766,17 @@ def label_video_clusters(video_path, segments):
                 pass
 
     def on_entry_change(_event=None):
+        auto_filled.pop(current_index, None)
+        save_current_draft()
+        if not drafts[current_index]:
+            label_entry.configure(values=[])
+        update_progress_and_tree()
+
+    def on_combobox_selected(_event=None):
+        auto_filled.pop(current_index, None)
         save_current_draft()
         update_progress_and_tree()
+        label_entry.icursor("end")
 
     def on_space(event):
         if root.focus_get() == label_entry:
@@ -717,11 +827,14 @@ def label_video_clusters(video_path, segments):
     play_button.configure(command=toggle_playback)
     suggest_button.configure(command=request_suggestion)
     suggest_all_button.configure(command=request_all_suggestions)
+    refresh_button.configure(command=lambda: request_suggestion(force_refresh=True))
+    refresh_all_button.configure(command=lambda: request_all_suggestions(force_refresh=True))
     use_batch_button.configure(command=use_batch_suggestion)
     action_button.configure(command=commit_and_next)
     video_label.bind("<Configure>", resize_preview)
     tree.bind("<Double-1>", on_tree_double_click)
     label_entry.bind("<KeyRelease>", on_entry_change)
+    label_entry.bind("<<ComboboxSelected>>", on_combobox_selected)
     root.bind("<space>", on_space)
     root.bind("<Left>", on_left)
     root.bind("<Right>", on_right)

@@ -193,7 +193,8 @@ def _video_info(path):
 def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quota=None,
                            progress=None, stats=None, on_upload=None,
                            allowed_labels=None, process_context=None, temperature=None,
-                           include_alternatives=False):
+                           include_alternatives=False,
+                           force_refresh: bool = False, refresh_suggestions: bool = False):
     """Return {segment_id: suggested label} (or {segment_id: {'label', 'alternatives'}} when include_alternatives=True).
 
     Run on a worker. A cold batch makes one generation request for all segments;
@@ -202,13 +203,15 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     """
     canonical_allowed = normalize_allowed_labels(allowed_labels)
     effective_temp = _validate_temperature(temperature, _DEFAULT_TEMPERATURE)
+    bypass_cache = bool(force_refresh or refresh_suggestions)
     if get_provider('label') == 'twelvelabs':
         return _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota,
                                       progress, stats, on_upload,
                                       allowed_labels=canonical_allowed,
                                       process_context=process_context,
                                       temperature=effective_temp,
-                                      include_alternatives=include_alternatives)
+                                      include_alternatives=include_alternatives,
+                                      force_refresh=bypass_cache)
     from google.genai import types
     notify = progress or (lambda message: None)
     report = stats if stats is not None else {}
@@ -226,7 +229,7 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     else:
         config = _generation_config(model, types, records, allowed_labels=canonical_allowed,
                                     temperature=effective_temp, include_alternatives=include_alternatives)
-    notify('Checking the batch suggestion cache...')
+    notify('Refreshing batch suggestions (bypassing local cache)...' if bypass_cache else 'Checking the batch suggestion cache...')
     identity = _video_identity(path)
     cache_input = dict(version=_VERSION, video=identity, boundaries=records,
         model=model, prompt=prompt, generation=config.model_dump(mode='json', exclude_none=True),
@@ -237,19 +240,20 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
     key = hashlib.sha256(json.dumps(cache_input, sort_keys=True).encode()).hexdigest()
     directory = Path(cache_dir) if cache_dir is not None else _CACHE_DIR
     cached = directory / f'{key}.json'
-    try:
-        entry = json.loads(cached.read_text(encoding='utf-8'))
-        if entry['key'] == key and entry['complete'] is True:
-            raw = json.dumps(entry['response'], sort_keys=True)
-            if entry['sha256'] == hashlib.sha256(raw.encode()).hexdigest():
-                labels, _ = _validate_response(SimpleNamespace(text=raw), records, model,
-                                               allowed_labels=canonical_allowed,
-                                               include_alternatives=include_alternatives)
-                report['cache_hit'] = True
-                notify('Batch suggestions loaded from cache; review before committing.')
-                return labels
-    except (OSError, KeyError, ValueError, TypeError, InvalidResponseError):
-        pass  # Corrupt/incomplete entries never become partial suggestions.
+    if not bypass_cache:
+        try:
+            entry = json.loads(cached.read_text(encoding='utf-8'))
+            if entry['key'] == key and entry['complete'] is True:
+                raw = json.dumps(entry['response'], sort_keys=True)
+                if entry['sha256'] == hashlib.sha256(raw.encode()).hexdigest():
+                    labels, _ = _validate_response(SimpleNamespace(text=raw), records, model,
+                                                   allowed_labels=canonical_allowed,
+                                                   include_alternatives=include_alternatives)
+                    report['cache_hit'] = True
+                    notify('Batch suggestions loaded from cache; review before committing.')
+                    return labels
+        except (OSError, KeyError, ValueError, TypeError, InvalidResponseError):
+            pass  # Corrupt/incomplete entries never become partial suggestions.
     mime_type = _MIME_TYPES.get(path.suffix.lower())
     if mime_type is None:
         raise ValueError('Suggest All does not support this video container; use individual suggestions or a supported video')
@@ -304,7 +308,7 @@ def suggest_all_activities(video_path, segments, *, cache_dir=None, on_daily_quo
 
 def _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota, progress, stats, on_upload,
                            *, allowed_labels=None, process_context=None, temperature=_DEFAULT_TEMPERATURE,
-                           include_alternatives=False):
+                           include_alternatives=False, force_refresh=False):
     from twelvelabs_provider import video_metadata, timeline, generation_settings
     records = segment_boundaries(segments)
     metadata = video_metadata(video_path)
@@ -330,6 +334,7 @@ def _suggest_pegasus_batch(video_path, segments, cache_dir, on_daily_quota, prog
                                                 allowed_labels=allowed_labels,
                                                 include_alternatives=include_alternatives)[0],
             inputs=dict(records=records, allowed_labels=list(allowed_labels) if allowed_labels else None,
-                        process_context=process_context, include_alternatives=bool(include_alternatives)))
+                        process_context=process_context, include_alternatives=bool(include_alternatives)),
+            force_refresh=force_refresh)
     finally:
         adapter.close()

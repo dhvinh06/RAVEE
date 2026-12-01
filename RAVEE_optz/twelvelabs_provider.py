@@ -366,23 +366,27 @@ class TwelveLabsAdapter:
             raise InvalidResponseError('Pegasus response failed structured JSON validation') from None
         return SimpleNamespace(text=json.dumps(value))
 
-    def cached_analysis(self, stage, video_path, prompt, schema, generation, validate, *, window=None, inputs=None):
+    def cached_analysis(self, stage, video_path, prompt, schema, generation, validate, *,
+                        window=None, inputs=None, force_refresh=False):
         identity = video_identity(video_path)
         key = _digest({'version': 1, 'provider': self.provider, 'model': self.model,
                        'video': identity, 'prompt': prompt, 'schema': schema, 'generation': generation,
                        'window': window, 'inputs': inputs, 'media': 'full-video-asset-v1'})
         path = self.root / stage / (key + '.json')
         self.stats.update(cache_hit=False)
-        try:
-            entry = json.loads(path.read_text(encoding='utf-8'))
-            if entry['complete'] is True and entry['key'] == key and entry['sha256'] == _digest(entry['response']):
-                _validate_json(entry['response'], schema)
-                result = validate(SimpleNamespace(text=json.dumps(entry['response'])))
-                self.stats['cache_hit'] = True
-                self.notify('TwelveLabs suggestions loaded from cache; review before committing.')
-                return result
-        except (OSError, ValueError, KeyError, TypeError, InvalidResponseError):
-            pass
+        if not force_refresh:
+            try:
+                entry = json.loads(path.read_text(encoding='utf-8'))
+                if entry['complete'] is True and entry['key'] == key and entry['sha256'] == _digest(entry['response']):
+                    _validate_json(entry['response'], schema)
+                    result = validate(SimpleNamespace(text=json.dumps(entry['response'])))
+                    self.stats['cache_hit'] = True
+                    self.notify('TwelveLabs suggestions loaded from cache; review before committing.')
+                    return result
+            except (OSError, ValueError, KeyError, TypeError, InvalidResponseError):
+                pass
+        else:
+            self.notify('Refreshing TwelveLabs suggestions (bypassing local response cache)...')
         response = self.analyze(video_path, prompt, schema, generation, window=window, identity=identity)
         result = validate(response)  # Domain validation BEFORE publishing a result.
         payload = json.loads(response.text)

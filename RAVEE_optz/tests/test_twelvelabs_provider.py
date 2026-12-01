@@ -565,6 +565,7 @@ class GuiTests(PegasusFixture):
     def test_individual_provider_switch_keeps_separate_proposals_and_preserves_drafts(self):
         desktop = Desktop()
         records = boundaries(2)
+        self.client.analyze.return_value = sdk_response(dict(activity(), alternatives=[]))
         original = labels.suggest_activity
         gemini_calls = []
         def suggest(*args, **kwargs):
@@ -573,7 +574,7 @@ class GuiTests(PegasusFixture):
                 return 'Inspect housing'
             return original(*args, **kwargs)
         def exercise():
-            entry = desktop.find('Entry')
+            entry = desktop.find('Combobox')
             entry.value = 'Human pending edit'
             desktop.click('Suggest label')
             desktop.until(lambda: any(w.options.get('text') == 'Use suggestion' for w in desktop.widgets))
@@ -605,10 +606,13 @@ class GuiTests(PegasusFixture):
             self.assertNotEqual(current_thread().name, 'MainThread')
             started.set()
             release.wait(2)
-            return sdk_response(payload(records))
+            data = payload(records)
+            for item in data['segments']:
+                item['alternatives'] = []
+            return sdk_response(data)
         self.client.analyze.side_effect = analyze
         def exercise():
-            entry, tree = desktop.find('Entry'), desktop.find('Treeview')
+            entry, tree = desktop.find('Combobox'), desktop.find('Treeview')
             entry.value = 'Reviewed first action'
             desktop.click('Commit & Next')
             entry.value = 'Uncommitted human edit'

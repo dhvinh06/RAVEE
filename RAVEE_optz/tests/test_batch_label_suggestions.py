@@ -263,6 +263,21 @@ class CacheTests(BatchFixture):
 
 
 class GuiTests(BatchFixture):
+    def setUp(self):
+        super().setUp()
+        self.raw.models.generate_content.return_value = self.gui_response(self.records)
+
+    @staticmethod
+    def gui_response(records):
+        data = payload(records)
+        for item in data['segments']:
+            item['alternatives'] = []
+        return SimpleNamespace(text=json.dumps(data))
+
+    @staticmethod
+    def label_box(desktop):
+        return next(w for w in desktop.widgets if w.kind == 'Combobox' and w.options.get('state') == 'normal')
+
     def run_gui(self, desktop, records=None):
         original = batch.suggest_all_activities
         with desktop.patch(gui), patch.object(gui, 'suggest_all_activities', side_effect=lambda *a, **kw:
@@ -270,7 +285,7 @@ class GuiTests(BatchFixture):
             gui.label_video_clusters(str(self.video), records or self.records)
 
     def finish_manually(self, desktop, start=1, count=20):
-        entry = desktop.find('Entry')
+        entry = self.label_box(desktop)
         for identifier in range(start, count + 1):
             entry.value = f'Human segment {identifier}'
             desktop.find('Button', 'Commit & Finish' if identifier == count else 'Commit & Next').options['command']()
@@ -282,10 +297,10 @@ class GuiTests(BatchFixture):
             started.set()
             if not release.wait(2):
                 raise AssertionError('GUI did not remain responsive')
-            return response(self.records)
+            return self.gui_response(self.records)
         self.raw.models.generate_content.side_effect = generate
         def exercise():
-            entry, tree = desktop.find('Entry'), desktop.find('Treeview')
+            entry, tree = self.label_box(desktop), desktop.find('Treeview')
             individual, all_button = desktop.find('Button', 'Suggest label'), desktop.find('Button', 'Suggest All')
             self.assertEqual(individual.grid.call_args.kwargs['row'], all_button.grid.call_args.kwargs['row'])
             self.assertEqual(all_button.grid.call_args.kwargs['column'], individual.grid.call_args.kwargs['column'] + 1)
@@ -331,10 +346,10 @@ class GuiTests(BatchFixture):
             desktop.click('Suggest All')
             desktop.until(lambda: desktop.find('Button', 'Use batch suggestion').options['state'] == 'normal')
             desktop.click('Use suggestion')
-            self.assertEqual(desktop.find('Entry').value, 'Inspect housing')
+            self.assertEqual(self.label_box(desktop).value, 'Inspect housing')
             self.assertEqual(gui.LABEL, {})
             desktop.click('Use batch suggestion')
-            self.assertEqual(desktop.find('Entry').value, 'Move object 1')
+            self.assertEqual(self.label_box(desktop).value, 'Move object 1')
             self.assertEqual(gui.LABEL, {})
             self.finish_manually(desktop)
         desktop.root.mainloop.side_effect = exercise
@@ -370,10 +385,10 @@ class GuiTests(BatchFixture):
                 self.cache = Path(directory) / 'cache'
                 desktop, second = Desktop(), Mock()
                 self.raw.models.generate_content.side_effect = Failure(429, 'RequestsPerDay')
-                second.models.generate_content.return_value = response(self.records)
+                second.models.generate_content.return_value = self.gui_response(self.records)
                 self.create_client.side_effect = lambda credential: owner(second if credential == self.b else self.raw)
                 def exercise():
-                    entry, tree = desktop.find('Entry'), desktop.find('Treeview')
+                    entry, tree = self.label_box(desktop), desktop.find('Treeview')
                     entry.value = 'Human draft'
                     desktop.click('Suggest All')
                     desktop.until(lambda: any(w.kind == 'Toplevel' for w in desktop.widgets))
